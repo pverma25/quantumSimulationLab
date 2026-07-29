@@ -115,34 +115,43 @@ export default function AdminUsersManager() {
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--color-app-border)] text-[var(--color-app-text-muted)]">
-              {users.length > 0 ? users.map((u) => (
-                <tr key={u._id} className="hover:bg-[rgba(255,255,255,0.02)] transition-colors">
-                <td className="px-6 py-4">{u.name || "-"}</td>
-                <td className="px-6 py-4 font-medium" style={{ color: "var(--color-app-primary)" }}>{u.username}</td>
-                <td className="px-6 py-4">{u.email || "-"}</td>
-                <td className="px-6 py-4">
-                  <span className={`px-2 py-1 rounded-full text-xs font-bold ${
-                    u.role === "admin" 
-                      ? "bg-red-500/20 text-red-400 border border-red-500/30" 
-                      : "bg-blue-500/20 text-blue-400 border border-blue-500/30"
-                  }`}>
-                    {u.role.toUpperCase()}
-                  </span>
-                </td>
-                <td className="px-6 py-4">
-                  <button
-                    onClick={() => toggleRole(u._id, u.role)}
-                    disabled={u._id === currentUser?.id}
-                    className="px-3 py-1 rounded border border-[var(--color-app-border)] bg-[var(--color-app-base)] text-[var(--color-app-text-main)] hover:bg-[var(--color-app-primary)] hover:border-[var(--color-app-primary)] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    {u.role === "admin" ? "Demote to User" : "Promote to Admin"}
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+              {users.length > 0 ? (
+                users.map((u) => (
+                  <tr key={u._id} className="hover:bg-[rgba(255,255,255,0.02)] transition-colors">
+                    <td className="px-6 py-4">{u.name || "-"}</td>
+                    <td className="px-6 py-4 font-medium" style={{ color: "var(--color-app-primary)" }}>{u.username}</td>
+                    <td className="px-6 py-4">{u.email || "-"}</td>
+                    <td className="px-6 py-4">
+                      <span className={`px-2 py-1 rounded-full text-xs font-bold ${
+                        u.role === "admin"
+                          ? "bg-red-500/20 text-red-400 border border-red-500/30"
+                          : "bg-blue-500/20 text-blue-400 border border-blue-500/30"
+                      }`}>
+                        {u.role.toUpperCase()}
+                      </span>
+                    </td>
+                    <td className="px-6 py-4">
+                      <button
+                        onClick={() => toggleRole(u._id, u.role)}
+                        disabled={u._id === currentUser?.id}
+                        className="px-3 py-1 rounded border border-[var(--color-app-border)] bg-[var(--color-app-base)] text-[var(--color-app-text-main)] hover:bg-[var(--color-app-primary)] hover:border-[var(--color-app-primary)] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        {u.role === "admin" ? "Demote to User" : "Promote to Admin"}
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td className="px-6 py-6 text-center text-[var(--color-app-text-muted)]" colSpan="5">
+                    No users found.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      )}
 
       {/* Pagination Controls */}
       {totalPages > 1 && (

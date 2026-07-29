@@ -174,6 +174,7 @@ export default function AdminUserAnalytics() {
         </div>
 
       </div>
+      )}
     </div>
   );
 }
