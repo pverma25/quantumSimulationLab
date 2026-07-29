@@ -4,7 +4,9 @@
   "description": "QuantumLab Express API server",
   "main": "server.js",
   "scripts": {
+    "import-db": "node ./scripts/import_db.js",
     "start": "node server.js",
+    "start:render": "npm run import-db && npm start",
     "dev": "node --watch server.js"
   },
   "keywords": [],
