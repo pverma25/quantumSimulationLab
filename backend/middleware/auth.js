@@ -1,4 +1,5 @@
 const jwt = require("jsonwebtoken");
+const User = require("../models/User");
 
 const JWT_SECRET = process.env.JWT_SECRET;
 
@@ -9,9 +10,9 @@ if (!JWT_SECRET) {
 
 /**
  * Middleware: Authenticate
- * Verifies JWT from Authorization header and attaches user to req.
+ * Verifies JWT from Authorization header and attaches the current user to req.
  */
-function authenticate(req, res, next) {
+async function authenticate(req, res, next) {
   const authHeader = req.headers.authorization;
 
   if (!authHeader || !authHeader.startsWith("Bearer ")) {
@@ -22,7 +23,17 @@ function authenticate(req, res, next) {
 
   try {
     const decoded = jwt.verify(token, JWT_SECRET);
-    req.user = decoded; // { id, username, role }
+    const user = await User.findById(decoded.id).select("-password");
+    if (!user) {
+      return res.status(401).json({ error: "Invalid or expired token." });
+    }
+
+    req.user = {
+      id: user._id,
+      username: user.username,
+      role: user.role,
+      name: user.name,
+    };
     next();
   } catch (error) {
     return res.status(401).json({ error: "Invalid or expired token." });
