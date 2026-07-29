@@ -1,4 +1,5 @@
 const jwt = require("jsonwebtoken");
+const bcrypt = require("bcryptjs");
 const User = require("../models/User");
 const { JWT_SECRET } = require("../middleware/auth");
 
@@ -95,6 +96,38 @@ async function login(req, res) {
   }
 }
 
+async function changePassword(req, res) {
+  try {
+    const { oldPassword, newPassword } = req.body;
+
+    if (!oldPassword || !newPassword) {
+      return res.status(400).json({ error: "Old password and new password are required." });
+    }
+
+    if (newPassword.length < 6) {
+      return res.status(400).json({ error: "New password must be at least 6 characters." });
+    }
+
+    const user = await User.findById(req.user.id);
+    if (!user) {
+      return res.status(404).json({ error: "User not found." });
+    }
+
+    const isMatch = await user.comparePassword(oldPassword);
+    if (!isMatch) {
+      return res.status(401).json({ error: "Old password is incorrect." });
+    }
+
+    user.password = newPassword;
+    await user.save();
+
+    res.json({ message: "Password updated successfully." });
+  } catch (error) {
+    console.error("Change password error:", error);
+    res.status(500).json({ error: "Failed to update password." });
+  }
+}
+
 /**
  * GET /api/auth/me
  * Returns the currently authenticated user's info.
@@ -166,4 +199,4 @@ async function googleLogin(req, res) {
   }
 }
 
-module.exports = { register, login, getMe, googleLogin };
+module.exports = { register, login, getMe, googleLogin, changePassword };

@@ -53,6 +53,14 @@ export async function getCurrentUser(token) {
   return response.data;
 }
 
+export async function changePassword(oldPassword, newPassword) {
+  const response = await apiClient.put("/auth/change-password", {
+    oldPassword,
+    newPassword,
+  });
+  return response.data;
+}
+
 // ═══════════════════════════════════════════════════════
 // ALGORITHM APIs
 // ═══════════════════════════════════════════════════════

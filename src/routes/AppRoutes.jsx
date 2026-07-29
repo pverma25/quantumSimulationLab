@@ -25,6 +25,7 @@ import NewsViewerPage from "../pages/NewsPage/NewsViewerPage";
 import QuantumPlayground from "../pages/QuantumPlayground/QuantumPlayground";
 import BlogViewerPage from "../pages/BlogViewerPage/BlogViewerPage";
 import EntanglementLabPage from "../pages/EntanglementLabPage/EntanglementLabPage";
+import ChangePasswordPage from "../pages/ChangePasswordPage/ChangePasswordPage";
 import AdminUserAnalytics from "../pages/AdminPanel/AdminUserAnalytics";
 import AdminUsersManager from "../pages/AdminPanel/AdminUsersManager";
 import AdminCoursesManager from "../pages/AdminPanel/AdminCoursesManager";
@@ -69,6 +70,7 @@ export default function AppRoutes() {
           <Route path="/circuit-simulator" element={<AnimatedPage><CircuitSimulatorPage /></AnimatedPage>} />
           <Route path="/circuit-challenges" element={<AnimatedPage><CircuitChallengesPage /></AnimatedPage>} />
           <Route path="/playground" element={<AnimatedPage><QuantumPlayground /></AnimatedPage>} />
+          <Route path="/change-password" element={<AnimatedPage><ChangePasswordPage /></AnimatedPage>} />
           <Route path="/entanglement-lab" element={<AnimatedPage><EntanglementLabPage /></AnimatedPage>} />
 
           {/* ─── Admin Routes ──────────────────────────────────── */}
