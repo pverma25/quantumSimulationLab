@@ -8,6 +8,7 @@ export default function AdminUsersManager() {
   const { token, user: currentUser } = useAuth();
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   
   // Pagination & Search
   const [page, setPage] = useState(1);
@@ -22,6 +23,7 @@ export default function AdminUsersManager() {
   async function fetchUsers() {
     try {
       setLoading(true);
+      setError(null);
       const res = await axios.get(`${API_BASE_URL}/users?page=${page}&limit=${limit}&search=${search}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
@@ -33,8 +35,11 @@ export default function AdminUsersManager() {
         setUsers(res.data);
         setTotalPages(1);
       }
-    } catch (error) {
-      console.error("Failed to fetch users", error);
+    } catch (err) {
+      console.error("Failed to fetch users", err);
+      setError("Unable to load users. Please refresh or check the backend.");
+      setUsers([]);
+      setTotalPages(1);
     } finally {
       setLoading(false);
     }
@@ -92,20 +97,26 @@ export default function AdminUsersManager() {
         </div>
       </div>
       
-      <div className="overflow-x-auto app-glass rounded-xl border border-[var(--color-app-border)] shadow-lg mb-6">
-        <table className="w-full text-left text-sm">
-          <thead className="bg-[rgba(139,92,246,0.1)] text-[var(--color-app-text-main)] uppercase border-b border-[var(--color-app-border)]">
-            <tr>
-              <th className="px-6 py-4 font-bold">Name</th>
-              <th className="px-6 py-4 font-bold">Username</th>
-              <th className="px-6 py-4 font-bold">Email</th>
-              <th className="px-6 py-4 font-bold">Role</th>
-              <th className="px-6 py-4 font-bold">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-[var(--color-app-border)] text-[var(--color-app-text-muted)]">
-            {users.map((u) => (
-              <tr key={u._id} className="hover:bg-[rgba(255,255,255,0.02)] transition-colors">
+      {error ? (
+        <div className="app-glass rounded-xl border border-[var(--color-app-border)] p-8 text-[var(--color-app-text-main)]">
+          <p className="text-lg font-semibold mb-2">Error Loading Users</p>
+          <p className="text-sm text-[var(--color-app-text-muted)]">{error}</p>
+        </div>
+      ) : (
+        <div className="overflow-x-auto app-glass rounded-xl border border-[var(--color-app-border)] shadow-lg mb-6">
+          <table className="w-full text-left text-sm">
+            <thead className="bg-[rgba(139,92,246,0.1)] text-[var(--color-app-text-main)] uppercase border-b border-[var(--color-app-border)]">
+              <tr>
+                <th className="px-6 py-4 font-bold">Name</th>
+                <th className="px-6 py-4 font-bold">Username</th>
+                <th className="px-6 py-4 font-bold">Email</th>
+                <th className="px-6 py-4 font-bold">Role</th>
+                <th className="px-6 py-4 font-bold">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[var(--color-app-border)] text-[var(--color-app-text-muted)]">
+              {users.length > 0 ? users.map((u) => (
+                <tr key={u._id} className="hover:bg-[rgba(255,255,255,0.02)] transition-colors">
                 <td className="px-6 py-4">{u.name || "-"}</td>
                 <td className="px-6 py-4 font-medium" style={{ color: "var(--color-app-primary)" }}>{u.username}</td>
                 <td className="px-6 py-4">{u.email || "-"}</td>
