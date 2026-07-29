@@ -1,0 +1,9 @@
+services:
+  - name: quantumlab-backend
+    type: web_service
+    env: node
+    branch: main
+    rootDir: backend
+    plan: free
+    buildCommand: npm install && python3 -m pip install -r requirements.txt
+    startCommand: npm start
