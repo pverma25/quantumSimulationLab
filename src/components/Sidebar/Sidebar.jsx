@@ -32,13 +32,6 @@ const icons = {
       <path d="M6 12h4m-2-2v4m8-2h.01M16 10h.01" />
     </svg>
   ),
-  lock: (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <rect x="5" y="11" width="14" height="10" rx="2" />
-      <path d="M8 11V7a4 4 0 018 0v4" />
-      <path d="M12 16v2" />
-    </svg>
-  ),
 };
 
 import { useAuth } from "../../context/AuthContext";

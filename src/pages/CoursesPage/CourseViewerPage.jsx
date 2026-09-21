@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
-import { getCourseById } from "../../services/api";
+import { getCourseById, getMyProgress, markLectureComplete } from "../../services/api";
+import { useAuth } from "../../context/AuthContext";
 
 // Simple helper to extract YouTube embed URL from various YT link formats
 function getEmbedUrl(url) {
@@ -18,9 +19,13 @@ function getEmbedUrl(url) {
 
 export default function CourseViewerPage() {
   const { id } = useParams();
+  const { isLoggedIn } = useAuth();
   const [course, setCourse] = useState(null);
   const [loading, setLoading] = useState(true);
   const [currentLectureIndex, setCurrentLectureIndex] = useState(0);
+  const [completedLectures, setCompletedLectures] = useState(new Set());
+  const [marking, setMarking] = useState(false);
+
 
   useEffect(() => {
     async function loadCourse() {
@@ -34,7 +39,33 @@ export default function CourseViewerPage() {
       }
     }
     loadCourse();
-  }, [id]);
+
+    if (isLoggedIn) {
+      getMyProgress()
+        .then((data) => {
+          const entry = data.progress.courseProgress.find((c) => (c.course?._id || c.course) === id);
+          if (entry) setCompletedLectures(new Set(entry.completedLectures));
+        })
+        .catch(() => {});
+
+
+    }
+  }, [id, isLoggedIn]);
+
+  const handleMarkComplete = async () => {
+    if (!isLoggedIn || marking) return;
+    setMarking(true);
+    try {
+      const res = await markLectureComplete(id, currentLectureIndex);
+      setCompletedLectures((prev) => new Set(prev).add(currentLectureIndex));
+
+    } catch (err) {
+      console.error("Failed to mark lecture complete:", err);
+    }
+    setMarking(false);
+  };
+
+
 
   if (loading) {
     return <div className="min-h-screen pt-24 text-center text-[var(--color-app-text-muted)] animate-pulse">Loading course details...</div>;
@@ -55,8 +86,10 @@ export default function CourseViewerPage() {
           &larr; Back to Courses
         </Link>
         <h1 className="text-3xl font-extrabold text-[var(--color-app-text-main)] mb-2">{course.title}</h1>
-        <p className="text-[var(--color-app-text-muted)] mb-8">{course.description}</p>
-        
+        <p className="text-[var(--color-app-text-muted)] mb-6">{course.description}</p>
+
+
+
         {currentLecture ? (
           <div className="app-glass p-2 rounded-2xl border border-[var(--color-app-border)] shadow-xl overflow-hidden">
             <div className="relative w-full pb-[56.25%] bg-black rounded-xl overflow-hidden">
@@ -70,9 +103,27 @@ export default function CourseViewerPage() {
               ></iframe>
             </div>
             <div className="p-6">
-              <h2 className="text-2xl font-bold text-[var(--color-app-text-main)] mb-2">
-                {currentLectureIndex + 1}. {currentLecture.title}
-              </h2>
+              <div className="flex items-center justify-between gap-4 flex-wrap">
+                <h2 className="text-2xl font-bold text-[var(--color-app-text-main)] mb-2">
+                  {currentLectureIndex + 1}. {currentLecture.title}
+                </h2>
+                {isLoggedIn && (
+                  completedLectures.has(currentLectureIndex) ? (
+                    <span className="text-xs font-bold px-3 py-1.5 rounded-lg bg-green-500/15 text-green-500 border border-green-500/30 shrink-0">
+                      ✓ Completed
+                    </span>
+                  ) : (
+                    <button
+                      onClick={handleMarkComplete}
+                      disabled={marking}
+                      className="text-xs font-bold px-3 py-1.5 rounded-lg shrink-0 disabled:opacity-50"
+                      style={{ background: "var(--color-app-primary)", color: "#fff" }}
+                    >
+                      {marking ? "Saving..." : "Mark as Complete"}
+                    </button>
+                  )
+                )}
+              </div>
               <div className="text-sm font-semibold text-[var(--color-app-text-muted)]">
                 Duration: {currentLecture.duration || "N/A"}
               </div>
@@ -89,9 +140,22 @@ export default function CourseViewerPage() {
       <div className="w-full md:w-80 shrink-0">
         <div className="app-glass p-6 rounded-2xl border border-[var(--color-app-border)] sticky top-24 max-h-[calc(100vh-8rem)] flex flex-col">
           <h3 className="text-lg font-bold text-[var(--color-app-text-main)] mb-4">Course Content</h3>
-          <div className="text-sm font-semibold text-[var(--color-app-primary)] mb-4 pb-4 border-b border-[var(--color-app-border)]">
+          <div className="text-sm font-semibold text-[var(--color-app-primary)] mb-2">
             {course.lectures?.length || 0} Lectures
+            {isLoggedIn && ` · ${completedLectures.size}/${course.lectures?.length || 0} completed`}
           </div>
+          {isLoggedIn && (
+            <div className="w-full h-1.5 rounded-full bg-[var(--color-app-surface-hover)] mb-4 overflow-hidden">
+              <div
+                className="h-full rounded-full transition-all"
+                style={{
+                  width: `${course.lectures?.length ? (completedLectures.size / course.lectures.length) * 100 : 0}%`,
+                  background: "linear-gradient(90deg, var(--color-app-primary), var(--color-app-accent))",
+                }}
+              />
+            </div>
+          )}
+          <div className="pb-4 border-b border-[var(--color-app-border)]" />
           
           <div className="overflow-y-auto flex-1 pr-2 space-y-2 custom-scrollbar">
             {course.lectures?.map((lec, idx) => (
@@ -104,7 +168,8 @@ export default function CourseViewerPage() {
                     : "bg-[var(--color-app-base)] border-transparent hover:border-[var(--color-app-border)] hover:bg-[var(--color-app-surface)]"
                 }`}
               >
-                <span className={`text-sm font-bold ${idx === currentLectureIndex ? "text-[var(--color-app-primary)]" : "text-[var(--color-app-text-main)]"}`}>
+                <span className={`text-sm font-bold flex items-center gap-1.5 ${idx === currentLectureIndex ? "text-[var(--color-app-primary)]" : "text-[var(--color-app-text-main)]"}`}>
+                  {completedLectures.has(idx) && <span className="text-green-500">✓</span>}
                   {idx + 1}. {lec.title}
                 </span>
                 <span className="text-xs font-semibold text-[var(--color-app-text-muted)]">

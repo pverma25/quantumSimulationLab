@@ -8,6 +8,7 @@ import Prism from "prismjs";
 import "prismjs/components/prism-python";
 import "prismjs/themes/prism-tomorrow.css";
 import ImageLightbox from "../../components/ImageLightbox/ImageLightbox";
+import { useAITutor } from "../../context/AITutorContext";
 
 const TEMPLATES = {
   blank: {
@@ -248,6 +249,65 @@ display(fig2)
 plt.close(fig2)
 `,
   },
+  pennylane_bell: {
+    label: "PennyLane: Bell State",
+    code: `# Bell State on PennyLane's default.qubit simulator
+import pennylane as qml
+import matplotlib.pyplot as plt
+
+dev = qml.device("default.qubit", wires=2, shots=1000)
+
+@qml.qnode(dev)
+def circuit():
+    qml.Hadamard(wires=0)
+    qml.CNOT(wires=[0, 1])
+    return qml.counts()
+
+fig, ax = qml.draw_mpl(circuit)()
+display(fig)
+plt.close(fig)
+
+counts = circuit()
+print(f"Results: {counts}")
+
+fig2, ax2 = plt.subplots()
+ax2.bar([f"|{k}⟩" for k in counts.keys()], counts.values(), color="#1a9c8e")
+ax2.set_ylabel("Counts")
+display(fig2)
+plt.close(fig2)
+`,
+  },
+  cirq_bell: {
+    label: "Cirq: Bell State",
+    code: `# Bell State on Cirq's built-in Simulator
+import cirq
+import matplotlib.pyplot as plt
+
+q0, q1 = cirq.LineQubit.range(2)
+circuit = cirq.Circuit([
+    cirq.H(q0),
+    cirq.CNOT(q0, q1),
+    cirq.measure(q0, q1, key="result"),
+])
+
+fig, ax = plt.subplots(figsize=(6, 2))
+ax.text(0.01, 0.5, str(circuit), fontfamily="monospace", fontsize=10, va="center")
+ax.axis("off")
+display(fig)
+plt.close(fig)
+
+simulator = cirq.Simulator()
+result = simulator.run(circuit, repetitions=1000)
+hist = result.histogram(key="result")
+print(f"Results: {dict(hist)}")
+
+fig2, ax2 = plt.subplots()
+ax2.bar([f"|{format(k, '02b')}⟩" for k in hist.keys()], hist.values(), color="#f28c28")
+ax2.set_ylabel("Counts")
+display(fig2)
+plt.close(fig2)
+`,
+  },
 };
 
 /** Cell structure for the Colab-style notebook */
@@ -262,6 +322,7 @@ function createCell(code = "", outputs = null) {
 
 export default function SandboxPage() {
   const [cells, setCells] = useState([createCell(TEMPLATES.blank.code)]);
+  const { openTutor } = useAITutor();
   const [globalLoading, setGlobalLoading] = useState(false);
   const fileInputRef = useRef(null);
 
@@ -528,7 +589,7 @@ export default function SandboxPage() {
               )}
             </div>
             <p className="mt-2 text-[10px] text-[var(--color-app-text-muted)]">
-              <span className="font-semibold">Pre-installed:</span> qiskit, qiskit-aer, numpy, scipy, pandas, matplotlib, scikit-learn, sympy, networkx
+              <span className="font-semibold">Pre-installed:</span> qiskit, qiskit-aer, pennylane, cirq, numpy, scipy, pandas, matplotlib, scikit-learn, sympy, networkx
             </p>
             {showLogs && installStatus?.logs && (
               <div className="mt-2 bg-[#0d1117] border border-[var(--color-app-border-light)] p-2 rounded text-[10px] font-mono text-[var(--color-app-text-main)] max-h-32 overflow-y-auto whitespace-pre-wrap">
@@ -552,6 +613,14 @@ export default function SandboxPage() {
                 </button>
               ))}
             </div>
+
+            <button
+              onClick={() => openTutor("Review my code — point out bugs and possible optimizations.", { code: cells.map((c) => c.code).join("\n\n# ---\n\n"), page: "Quantum Sandbox" })}
+              className="rounded-lg px-3 py-1.5 text-xs font-bold transition-colors"
+              style={{ border: "1px solid var(--color-app-primary)", color: "var(--color-app-primary)" }}
+            >
+              ✨ Ask AI Tutor
+            </button>
 
             {/* Upload */}
             <input

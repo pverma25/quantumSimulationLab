@@ -1,17 +1,45 @@
 import { useNavigate } from "react-router-dom";
 import { useAlgorithmContext } from "../../context/AlgorithmContext";
 import { useAuth } from "../../context/AuthContext";
-import { deleteAlgorithm as deleteAlgoAPI } from "../../services/api";
+import { useAITutor } from "../../context/AITutorContext";
+import { deleteAlgorithm as deleteAlgoAPI, getMyProgress } from "../../services/api";
 import { ALGORITHM_SERIES_ORDER } from "../../utils/constants";
 import { motion, AnimatePresence } from "framer-motion";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+
+function ProgressStat({ label, value, total, color }) {
+  const pct = total > 0 ? Math.round((value / total) * 100) : 0;
+  return (
+    <div>
+      <div className="flex items-baseline justify-between mb-1.5">
+        <span className="text-xs font-semibold" style={{ color: "var(--color-app-text-muted)" }}>{label}</span>
+        <span className="text-xs font-mono font-bold" style={{ color: "var(--color-app-text-main)" }}>{value}/{total}</span>
+      </div>
+      <div className="w-full h-1.5 rounded-full overflow-hidden" style={{ background: "var(--color-app-surface-hover)" }}>
+        <div className="h-full rounded-full transition-all" style={{ width: `${pct}%`, background: color }} />
+      </div>
+    </div>
+  );
+}
 
 export default function DashboardPage() {
   const { algorithmList, refreshAlgorithms } = useAlgorithmContext();
   const { isAdmin, user } = useAuth();
+  const { openTutor } = useAITutor();
   const navigate = useNavigate();
   const [selectedAlgo, setSelectedAlgo] = useState("");
   const [deletingId, setDeletingId] = useState(null);
+  const [progressSummary, setProgressSummary] = useState(null);
+
+
+  useEffect(() => {
+    getMyProgress()
+      .then((data) => setProgressSummary(data.summary))
+      .catch(() => {});
+
+  }, []);
+
+
 
   // Sort algorithms by series order
   const sortedAlgorithms = [...algorithmList].sort((a, b) => {
@@ -75,6 +103,42 @@ export default function DashboardPage() {
             )}
           </div>
         </motion.header>
+
+        {/* ─── My Progress ─────────────────────── */}
+        {progressSummary && (
+          <motion.section
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.05, duration: 0.5 }}
+            className="mb-10 rounded-xl app-glass p-6"
+          >
+            <div className="flex items-center justify-between mb-5">
+              <h2 className="text-sm font-bold" style={{ color: "var(--color-app-text-main)" }}>My Progress</h2>
+              <button
+                onClick={() => openTutor("__RECOMMEND__")}
+                className="text-xs font-bold px-3 py-1.5 rounded-full transition-colors"
+                style={{ border: "1px solid var(--color-app-primary)", color: "var(--color-app-primary)" }}
+              >
+                ✨ What should I learn next?
+              </button>
+            </div>
+            <div className="grid gap-6 sm:grid-cols-3">
+              <ProgressStat label="Courses Completed" value={progressSummary.coursesCompleted} total={progressSummary.totalCourses} color="linear-gradient(90deg, var(--color-app-primary), var(--color-app-accent))" />
+              <ProgressStat label="Challenges Solved" value={progressSummary.challengesCompleted} total={progressSummary.totalChallenges} color="linear-gradient(90deg, #22c55e, #16a34a)" />
+              <div>
+                <div className="flex items-baseline justify-between mb-1.5">
+                  <span className="text-xs font-semibold" style={{ color: "var(--color-app-text-muted)" }}>Algorithms Explored</span>
+                  <span className="text-xs font-mono font-bold" style={{ color: "var(--color-app-text-main)" }}>{progressSummary.algorithmsRun}</span>
+                </div>
+                <div className="w-full h-1.5 rounded-full overflow-hidden" style={{ background: "var(--color-app-surface-hover)" }}>
+                  <div className="h-full rounded-full" style={{ width: `${Math.min(100, progressSummary.algorithmsRun * 10)}%`, background: "linear-gradient(90deg, #f59e0b, #d97706)" }} />
+                </div>
+              </div>
+            </div>
+
+
+          </motion.section>
+        )}
 
         {/* ─── Demonstrate Section ─────────────────────── */}
         <motion.section

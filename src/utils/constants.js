@@ -44,11 +44,6 @@ export const SIDEBAR_LINKS = [
     icon: "sandbox",
   },
   {
-    label: "Change Password",
-    path: "/change-password",
-    icon: "lock",
-  },
-  {
     label: "Playground",
     path: "/playground",
     icon: "playground",

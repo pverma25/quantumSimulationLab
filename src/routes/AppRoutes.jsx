@@ -25,12 +25,13 @@ import NewsViewerPage from "../pages/NewsPage/NewsViewerPage";
 import QuantumPlayground from "../pages/QuantumPlayground/QuantumPlayground";
 import BlogViewerPage from "../pages/BlogViewerPage/BlogViewerPage";
 import EntanglementLabPage from "../pages/EntanglementLabPage/EntanglementLabPage";
-import ChangePasswordPage from "../pages/ChangePasswordPage/ChangePasswordPage";
 import AdminUserAnalytics from "../pages/AdminPanel/AdminUserAnalytics";
 import AdminUsersManager from "../pages/AdminPanel/AdminUsersManager";
 import AdminCoursesManager from "../pages/AdminPanel/AdminCoursesManager";
 import CoursesPage from "../pages/CoursesPage/CoursesPage";
 import CourseViewerPage from "../pages/CoursesPage/CourseViewerPage";
+import AdminInstructorDashboard from "../pages/AdminPanel/AdminInstructorDashboard";
+
 
 /**
  * Application routes.
@@ -51,6 +52,7 @@ export default function AppRoutes() {
         
         <Route path="/courses" element={<AnimatedPage><CoursesPage /></AnimatedPage>} />
         <Route path="/courses/:id" element={<AnimatedPage><CourseViewerPage /></AnimatedPage>} />
+
         
         <Route path="/entanglement-lab" element={<ProtectedRoute><AnimatedPage><EntanglementLabPage /></AnimatedPage></ProtectedRoute>} />
         <Route path="/blogs" element={<AnimatedPage><BlogsPage /></AnimatedPage>} />
@@ -70,7 +72,6 @@ export default function AppRoutes() {
           <Route path="/circuit-simulator" element={<AnimatedPage><CircuitSimulatorPage /></AnimatedPage>} />
           <Route path="/circuit-challenges" element={<AnimatedPage><CircuitChallengesPage /></AnimatedPage>} />
           <Route path="/playground" element={<AnimatedPage><QuantumPlayground /></AnimatedPage>} />
-          <Route path="/change-password" element={<AnimatedPage><ChangePasswordPage /></AnimatedPage>} />
           <Route path="/entanglement-lab" element={<AnimatedPage><EntanglementLabPage /></AnimatedPage>} />
 
           {/* ─── Admin Routes ──────────────────────────────────── */}
@@ -81,6 +82,7 @@ export default function AppRoutes() {
           <Route path="/admin/blogs" element={<ProtectedRoute adminOnly={true}><AnimatedPage><AdminBlogsManager /></AnimatedPage></ProtectedRoute>} />
           <Route path="/admin/docs" element={<ProtectedRoute adminOnly={true}><AnimatedPage><AdminDocsManager /></AnimatedPage></ProtectedRoute>} />
           <Route path="/admin/courses" element={<ProtectedRoute adminOnly={true}><AnimatedPage><AdminCoursesManager /></AnimatedPage></ProtectedRoute>} />
+          <Route path="/admin/instructor" element={<ProtectedRoute adminOnly={true}><AnimatedPage><AdminInstructorDashboard /></AnimatedPage></ProtectedRoute>} />
           <Route path="/admin/playground" element={<ProtectedRoute adminOnly={true}><AnimatedPage><AdminChallengesManager /></AnimatedPage></ProtectedRoute>} />
           <Route path="/admin/add-algorithm" element={<ProtectedRoute adminOnly={true}><AnimatedPage><AdminAddAlgorithm /></AnimatedPage></ProtectedRoute>} />
           <Route

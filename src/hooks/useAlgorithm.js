@@ -1,6 +1,7 @@
 import { useState, useCallback } from "react";
-import { runAlgorithm } from "../services/api";
+import { runAlgorithm, recordAlgorithmRun } from "../services/api";
 import { useAlgorithmContext } from "../context/AlgorithmContext";
+import { useAuth } from "../context/AuthContext";
 
 /**
  * Custom hook that encapsulates algorithm execution logic.
@@ -23,6 +24,7 @@ export function useAlgorithm() {
     setError,
   } = useAlgorithmContext();
 
+  const { isLoggedIn } = useAuth();
   const [isRunning, setIsRunning] = useState(false);
   const [runError, setRunError] = useState(null);
 
@@ -37,6 +39,9 @@ export function useAlgorithm() {
     try {
       const data = await runAlgorithm(selectedAlgorithm.id, parameters);
       setRunResult(data);
+      if (isLoggedIn) {
+        recordAlgorithmRun(selectedAlgorithm.id).catch(() => {});
+      }
     } catch (err) {
       console.warn(
         "Backend unavailable, using mock data:",
@@ -56,7 +61,7 @@ export function useAlgorithm() {
       setIsRunning(false);
       setLoading(false);
     }
-  }, [selectedAlgorithm, parameters, setRunResult, setLoading, setError]);
+  }, [selectedAlgorithm, parameters, setRunResult, setLoading, setError, isLoggedIn]);
 
   return { execute, isRunning, runError };
 }

@@ -12,9 +12,13 @@ const path = require("path");
 const fs = require("fs");
 
 // ─── Connect to MongoDB ─────────────────────────────
-const MONGO_URI =
-  process.env.MONGO_URI ||
-  "mongodb+srv://kunalgupta55005_db_user:J0Na81XTbrUvHy2Y@cluster0.qvjyoqx.mongodb.net/QuantumSimulationLab?retryWrites=true&w=majority";
+// IMPORTANT: Set the MONGO_URI environment variable before running this script.
+// Example: MONGO_URI="mongodb+srv://..." node backend/scripts/seedDatabase.js
+const MONGO_URI = process.env.MONGO_URI;
+if (!MONGO_URI) {
+  console.error("❌ MONGO_URI environment variable is not set. Aborting.");
+  process.exit(1);
+}
 
 // ─── Models ──────────────────────────────────────────
 const Algorithm = require("../models/Algorithm");

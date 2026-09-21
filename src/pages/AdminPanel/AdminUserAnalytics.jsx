@@ -12,13 +12,11 @@ export default function AdminUserAnalytics() {
   const [data, setData] = useState({ os: [], gender: [], age: [] });
   const [pageViews, setPageViews] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
   const [timeFilter, setTimeFilter] = useState("all");
 
   useEffect(() => {
     async function fetchData() {
       try {
-        setError(null);
         const [demoRes, pageRes] = await Promise.all([
           axios.get(`${API_BASE_URL}/analytics/users?filter=${timeFilter}`, { headers: { Authorization: `Bearer ${token}` } }),
           axios.get(`${API_BASE_URL}/analytics/page-views?filter=${timeFilter}`, { headers: { Authorization: `Bearer ${token}` } })
@@ -27,9 +25,6 @@ export default function AdminUserAnalytics() {
         setPageViews(pageRes.data);
       } catch (error) {
         console.error("Failed to fetch analytics", error);
-        setError("Unable to load analytics data. Please refresh or verify backend access.");
-        setData({ os: [], gender: [], age: [] });
-        setPageViews([]);
       } finally {
         setLoading(false);
       }
@@ -40,8 +35,6 @@ export default function AdminUserAnalytics() {
   if (loading) {
     return <div className="p-8 text-[var(--color-app-text-muted)] animate-pulse">Loading Analytics...</div>;
   }
-
-  const noAnalyticsData = !data.os.length && !data.gender.length && !data.age.length && !pageViews.length;
 
   return (
     <div className="p-8">
@@ -66,18 +59,7 @@ export default function AdminUserAnalytics() {
         </select>
       </div>
       
-      {error ? (
-        <div className="app-glass rounded-xl border border-[var(--color-app-border)] p-8 text-[var(--color-app-text-main)]">
-          <p className="text-lg font-semibold mb-2">Error Loading Analytics</p>
-          <p className="text-sm text-[var(--color-app-text-muted)]">{error}</p>
-        </div>
-      ) : noAnalyticsData ? (
-        <div className="app-glass rounded-xl border border-[var(--color-app-border)] p-8 text-[var(--color-app-text-main)]">
-          <p className="text-lg font-semibold mb-2">No analytics data available yet.</p>
-          <p className="text-sm text-[var(--color-app-text-muted)]">User demographics and page-view statistics will appear after users register and visit the site.</p>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         
         {/* OS Distribution */}
         <div className="app-glass p-6 rounded-xl border border-[var(--color-app-border)]">
@@ -174,7 +156,6 @@ export default function AdminUserAnalytics() {
         </div>
 
       </div>
-      )}
     </div>
   );
 }

@@ -1,11 +1,14 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { getCourses } from "../../services/api";
+import { useAuth } from "../../context/AuthContext";
 import { motion } from "framer-motion";
 
 export default function CoursesPage() {
+  const { isLoggedIn } = useAuth();
   const [courses, setCourses] = useState([]);
   const [loading, setLoading] = useState(true);
+
 
   useEffect(() => {
     async function loadCourses() {
@@ -19,13 +22,25 @@ export default function CoursesPage() {
       }
     }
     loadCourses();
-  }, []);
+
+
+  }, [isLoggedIn]);
 
   return (
     <div className="min-h-screen pt-24 pb-16 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto">
+        <Link
+          to="/dashboard"
+          className="inline-flex items-center gap-2 text-sm font-semibold mb-8 text-[var(--color-app-text-muted)] hover:text-[var(--color-app-primary)] transition-colors"
+        >
+          <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+          Back to Dashboard
+        </Link>
+
         <div className="text-center mb-16">
-          <motion.h1 
+          <motion.h1
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             className="text-4xl md:text-5xl font-extrabold text-[var(--color-app-text-main)] mb-6"
@@ -56,15 +71,18 @@ export default function CoursesPage() {
                 key={course._id} 
                 className="app-glass rounded-2xl border border-[var(--color-app-border)] hover:border-[var(--color-app-primary)] transition-all overflow-hidden flex flex-col group"
               >
-                {course.thumbnail ? (
-                  <div className="h-48 overflow-hidden">
-                    <img src={course.thumbnail} alt={course.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                  </div>
-                ) : (
-                  <div className="h-48 bg-gradient-to-br from-green-500/20 to-emerald-600/20 flex items-center justify-center">
-                    <span className="text-4xl">🎓</span>
-                  </div>
-                )}
+                <div className="relative">
+                  {course.thumbnail ? (
+                    <div className="h-48 overflow-hidden">
+                      <img src={course.thumbnail} alt={course.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                    </div>
+                  ) : (
+                    <div className="h-48 bg-gradient-to-br from-green-500/20 to-emerald-600/20 flex items-center justify-center">
+                      <span className="text-4xl">🎓</span>
+                    </div>
+                  )}
+
+                </div>
                 <div className="p-6 flex-1 flex flex-col">
                   <h3 className="text-xl font-bold text-[var(--color-app-text-main)] mb-2 line-clamp-2">{course.title}</h3>
                   <p className="text-sm text-[var(--color-app-text-muted)] mb-4 line-clamp-3 flex-1">{course.description}</p>

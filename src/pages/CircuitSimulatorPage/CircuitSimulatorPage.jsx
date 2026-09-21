@@ -8,6 +8,9 @@ import {
 } from "@dnd-kit/core";
 import { CSS } from "@dnd-kit/utilities";
 import Button from "../../components/Button/Button";
+import { useAITutor } from "../../context/AITutorContext";
+import { exportCircuitToQasm, importCircuitFromQasm } from "../../services/api";
+import StateProbabilityHeatmap from "../../components/StateProbabilityHeatmap/StateProbabilityHeatmap";
 
 const GATES = [
   { type: "I", label: "I (Spacer)", short: "I", color: "bg-gray-500/20 text-gray-400 border-gray-500 border-dashed" },
@@ -24,6 +27,158 @@ const GATES = [
   { type: "SWAP", label: "SWAP", short: "SWAP", color: "bg-cyan-500/20 text-cyan-400 border-cyan-500" },
   { type: "M", label: "Measure", short: "M", color: "bg-zinc-700/50 text-white border-zinc-500" },
 ];
+
+const BACKENDS = [
+  { id: "qiskit", label: "Qiskit Aer", color: "text-[#6929c4]" },
+  { id: "pennylane", label: "PennyLane", color: "text-[#1a9c8e]" },
+  { id: "cirq", label: "Cirq", color: "text-[#f28c28]" },
+];
+
+/** Builds executable Python for the chosen backend from the shared gate-wire model. */
+function generateCode(backend, numQubits, circuit, hasMeasureGate) {
+  if (backend === "pennylane") return generatePennyLaneCode(numQubits, circuit);
+  if (backend === "cirq") return generateCirqCode(numQubits, circuit);
+  return generateQiskitCode(numQubits, circuit, hasMeasureGate);
+}
+
+function generateQiskitCode(numQubits, circuit, hasMeasureGate) {
+  let pyCode = `from qiskit import QuantumCircuit, transpile\n`;
+  pyCode += `from qiskit_aer import Aer\n`;
+  pyCode += `from qiskit.quantum_info import Statevector\n`;
+  pyCode += `import json, numpy as np\n\n`;
+
+  pyCode += `qc_state = QuantumCircuit(${numQubits})\n`;
+  pyCode += hasMeasureGate
+    ? `qc = QuantumCircuit(${numQubits}, ${numQubits})\n`
+    : `qc = QuantumCircuit(${numQubits})\n`;
+
+  for (let q = 0; q < numQubits; q++) {
+    (circuit[q] || []).forEach((gate) => {
+      if (gate.type === "CX" || gate.type === "SWAP") {
+        let target = gate.target !== undefined ? gate.target : (q + 1) % numQubits;
+        if (numQubits > 1) {
+          pyCode += `qc.${gate.type.toLowerCase()}(${q}, ${target})\n`;
+          pyCode += `qc_state.${gate.type.toLowerCase()}(${q}, ${target})\n`;
+        } else pyCode += `# ${gate.type.toLowerCase()} skipped (only 1 qubit available)\n`;
+      } else if (gate.type === "I") {
+        pyCode += `qc.id(${q})\nqc_state.id(${q})\n`;
+      } else if (gate.type === "M") {
+        pyCode += `qc.measure(${q}, ${q})\n`;
+      } else {
+        pyCode += `qc.${gate.type.toLowerCase()}(${q})\nqc_state.${gate.type.toLowerCase()}(${q})\n`;
+      }
+    });
+  }
+
+  if (!hasMeasureGate) pyCode += `\nqc.measure_all()\n`;
+
+  pyCode += `
+from qiskit.visualization import circuit_drawer, plot_histogram
+import matplotlib.pyplot as plt
+
+fig = circuit_drawer(qc, output='mpl')
+display(fig)
+plt.close(fig)
+
+simulator = Aer.get_backend('aer_simulator')
+compiled = transpile(qc, simulator)
+job = simulator.run(compiled, shots=1000)
+counts = job.result().get_counts()
+
+fig2 = plot_histogram(counts)
+display(fig2)
+plt.close(fig2)
+
+# Exact (pre-measurement) state probabilities, for the interactive heatmap
+sv = Statevector.from_instruction(qc_state)
+probs = np.abs(sv.data) ** 2
+prob_map = {format(i, '0${numQubits}b'): float(p) for i, p in enumerate(probs) if p > 1e-6}
+print("STATE_PROBS=" + json.dumps(prob_map))
+`;
+  return pyCode;
+}
+
+const PENNYLANE_GATE_MAP = {
+  H: "Hadamard", X: "PauliX", Y: "PauliY", Z: "PauliZ", S: "S", T: "T", SX: "SX", I: "Identity",
+};
+
+function generatePennyLaneCode(numQubits, circuit) {
+  let py = `import pennylane as qml\nimport matplotlib.pyplot as plt\n\n`;
+  py += `dev = qml.device("default.qubit", wires=${numQubits}, shots=1000)\n\n`;
+  py += `@qml.qnode(dev)\ndef circuit():\n`;
+
+  let bodyLines = [];
+  for (let q = 0; q < numQubits; q++) {
+    (circuit[q] || []).forEach((gate) => {
+      if (gate.type === "M" || gate.type === "I") return; // measurement is implicit; identity is a no-op for state
+      if (gate.type === "CX") {
+        const target = gate.target !== undefined ? gate.target : (q + 1) % numQubits;
+        if (numQubits > 1 && target !== q) bodyLines.push(`    qml.CNOT(wires=[${q}, ${target}])`);
+      } else if (gate.type === "SWAP") {
+        const target = gate.target !== undefined ? gate.target : (q + 1) % numQubits;
+        if (numQubits > 1 && target !== q) bodyLines.push(`    qml.SWAP(wires=[${q}, ${target}])`);
+      } else if (gate.type === "SDG") {
+        bodyLines.push(`    qml.adjoint(qml.S)(wires=${q})`);
+      } else if (gate.type === "TDG") {
+        bodyLines.push(`    qml.adjoint(qml.T)(wires=${q})`);
+      } else if (PENNYLANE_GATE_MAP[gate.type]) {
+        bodyLines.push(`    qml.${PENNYLANE_GATE_MAP[gate.type]}(wires=${q})`);
+      }
+    });
+  }
+  if (bodyLines.length === 0) bodyLines.push(`    qml.Identity(wires=0)`);
+  py += bodyLines.join("\n") + "\n";
+  py += `    return qml.counts()\n\n`;
+
+  py += `fig, ax = qml.draw_mpl(circuit)()\ndisplay(fig)\nplt.close(fig)\n\n`;
+  py += `counts = circuit()\nlabels = [f"|{k}⟩" for k in counts.keys()]\n`;
+  py += `fig2, ax2 = plt.subplots()\nax2.bar(labels, counts.values(), color="#1a9c8e")\n`;
+  py += `ax2.set_ylabel("Counts")\nax2.set_title("PennyLane — default.qubit (1000 shots)")\n`;
+  py += `plt.xticks(rotation=45)\ndisplay(fig2)\nplt.close(fig2)\n`;
+  return py;
+}
+
+const CIRQ_GATE_MAP = {
+  H: "H", X: "X", Y: "Y", Z: "Z", S: "S", T: "T",
+};
+
+function generateCirqCode(numQubits, circuit) {
+  let py = `import cirq\nimport matplotlib.pyplot as plt\n\n`;
+  py += `qubits = cirq.LineQubit.range(${numQubits})\ncircuit = cirq.Circuit()\n`;
+
+  for (let q = 0; q < numQubits; q++) {
+    (circuit[q] || []).forEach((gate) => {
+      if (gate.type === "M" || gate.type === "I") return;
+      if (gate.type === "CX") {
+        const target = gate.target !== undefined ? gate.target : (q + 1) % numQubits;
+        if (numQubits > 1 && target !== q) py += `circuit.append(cirq.CNOT(qubits[${q}], qubits[${target}]))\n`;
+      } else if (gate.type === "SWAP") {
+        const target = gate.target !== undefined ? gate.target : (q + 1) % numQubits;
+        if (numQubits > 1 && target !== q) py += `circuit.append(cirq.SWAP(qubits[${q}], qubits[${target}]))\n`;
+      } else if (gate.type === "SX") {
+        py += `circuit.append((cirq.X**0.5)(qubits[${q}]))\n`;
+      } else if (gate.type === "SDG") {
+        py += `circuit.append((cirq.S**-1)(qubits[${q}]))\n`;
+      } else if (gate.type === "TDG") {
+        py += `circuit.append((cirq.T**-1)(qubits[${q}]))\n`;
+      } else if (CIRQ_GATE_MAP[gate.type]) {
+        py += `circuit.append(cirq.${CIRQ_GATE_MAP[gate.type]}(qubits[${q}]))\n`;
+      }
+    });
+  }
+
+  py += `circuit.append(cirq.measure(*qubits, key="result"))\n\n`;
+  py += `fig, ax = plt.subplots(figsize=(max(6, ${numQubits}), 2))\n`;
+  py += `ax.text(0.01, 0.5, str(circuit), fontfamily="monospace", fontsize=10, va="center")\n`;
+  py += `ax.axis("off")\ndisplay(fig)\nplt.close(fig)\n\n`;
+  py += `simulator = cirq.Simulator()\nresult = simulator.run(circuit, repetitions=1000)\n`;
+  py += `hist = result.histogram(key="result")\n`;
+  py += `labels = [f"|{format(k, '0${numQubits}b')}⟩" for k in hist.keys()]\n`;
+  py += `fig2, ax2 = plt.subplots()\nax2.bar(labels, hist.values(), color="#f28c28")\n`;
+  py += `ax2.set_ylabel("Counts")\nax2.set_title("Cirq — Simulator (1000 shots)")\n`;
+  py += `plt.xticks(rotation=45)\ndisplay(fig2)\nplt.close(fig2)\n`;
+  return py;
+}
 
 function DraggableGate({ gate }) {
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
@@ -114,10 +269,17 @@ export default function CircuitSimulatorPage() {
   const [numQubits, setNumQubits] = useState(3);
   const [circuit, setCircuit] = useState({ 0: [], 1: [], 2: [] });
   const [activeDragItem, setActiveDragItem] = useState(null);
-  
+  const [backend, setBackend] = useState("qiskit");
+
   const [outputPython, setOutputPython] = useState("");
   const [simResult, setSimResult] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [compareResults, setCompareResults] = useState(null);
+  const [comparing, setComparing] = useState(false);
+  const { openTutor } = useAITutor();
+  const [qasmModal, setQasmModal] = useState(null); // { mode: "export"|"import", text }
+  const [qasmError, setQasmError] = useState(null);
+  const [stateProbs, setStateProbs] = useState(null);
 
   const handleDragStart = (event) => {
     setActiveDragItem(event.active.data.current);
@@ -180,88 +342,101 @@ export default function CircuitSimulatorPage() {
     setCircuit(fresh);
     setSimResult(null);
     setOutputPython("");
+    setCompareResults(null);
+  };
+
+  const hasMeasureGate = () => {
+    for (let q = 0; q < numQubits; q++) {
+      if (circuit[q] && circuit[q].some((g) => g.type === "M")) return true;
+    }
+    return false;
   };
 
   const runSimulation = async () => {
     setLoading(true);
     setSimResult(null);
+    setCompareResults(null);
+    setStateProbs(null);
 
-    // Check if user has explicit 'M' gates
-    let hasMeasureGate = false;
-    for (let q = 0; q < numQubits; q++) {
-      if (circuit[q] && circuit[q].some(g => g.type === "M")) {
-        hasMeasureGate = true;
-        break;
-      }
-    }
+    const pyCode = generateCode(backend, numQubits, circuit, hasMeasureGate());
 
-    // Generate Qiskit Python Code
-    let pyCode = `from qiskit import QuantumCircuit, transpile\n`;
-    pyCode += `from qiskit_aer import Aer\n`;
-    pyCode += `import json\n\n`;
-    
-    if (hasMeasureGate) {
-      pyCode += `qc = QuantumCircuit(${numQubits}, ${numQubits})\n`;
-    } else {
-      pyCode += `qc = QuantumCircuit(${numQubits})\n`;
-    }
-    
-    // Add gates
-    for (let q = 0; q < numQubits; q++) {
-      if (circuit[q]) {
-        circuit[q].forEach((gate) => {
-          if (gate.type === "CX" || gate.type === "SWAP") {
-            let target = gate.target !== undefined ? gate.target : ((q + 1) % numQubits);
-            if (numQubits > 1) {
-                pyCode += `qc.${gate.type.toLowerCase()}(${q}, ${target})\n`;
-            } else {
-                pyCode += `# ${gate.type.toLowerCase()} skipped (only 1 qubit available)\n`;
-            }
-          } else if (gate.type === "I") {
-            pyCode += `qc.id(${q})\n`;
-          } else if (gate.type === "M") {
-            pyCode += `qc.measure(${q}, ${q})\n`;
-          } else {
-            pyCode += `qc.${gate.type.toLowerCase()}(${q})\n`;
-          }
-        });
-      }
-    }
-    
-    if (!hasMeasureGate) {
-      pyCode += `\nqc.measure_all()\n`;
-    }
-
-    pyCode += `
-from qiskit.visualization import circuit_drawer, plot_histogram
-import matplotlib.pyplot as plt
-
-fig = circuit_drawer(qc, output='mpl')
-display(fig)
-plt.close(fig)
-
-simulator = Aer.get_backend('aer_simulator')
-compiled = transpile(qc, simulator)
-job = simulator.run(compiled, shots=1000)
-counts = job.result().get_counts()
-
-fig2 = plot_histogram(counts)
-display(fig2)
-plt.close(fig2)
-`;
-    // We would ideally send this code to the /api/sandbox/run endpoint to execute it
-    
     try {
       const { runSandboxCode } = await import("../../services/api");
       const data = await runSandboxCode({ code: pyCode });
+
+      const probsMatch = data.console?.match(/STATE_PROBS=(\{.*\})/);
+      if (probsMatch) {
+        try {
+          setStateProbs(JSON.parse(probsMatch[1]));
+        } catch (e) { /* ignore parse failure */ }
+        data.console = data.console.replace(/STATE_PROBS=\{.*\}\n?/, "");
+      }
+
       setSimResult(data);
     } catch (err) {
       console.error(err);
       setSimResult({ errorText: "Failed to connect to simulation backend." });
     }
-    
+
     setOutputPython(pyCode);
     setLoading(false);
+  };
+
+  const runComparison = async () => {
+    setComparing(true);
+    setSimResult(null);
+    setCompareResults(null);
+
+    const { runSandboxCode } = await import("../../services/api");
+    const results = {};
+    for (const b of BACKENDS) {
+      const code = generateCode(b.id, numQubits, circuit, hasMeasureGate());
+      try {
+        // eslint-disable-next-line no-await-in-loop
+        const data = await runSandboxCode({ code });
+        results[b.id] = data;
+      } catch (err) {
+        results[b.id] = { errorText: "Execution failed." };
+      }
+    }
+    setCompareResults(results);
+    setComparing(false);
+  };
+
+  const flattenGates = () => {
+    const gates = [];
+    for (let q = 0; q < numQubits; q++) {
+      (circuit[q] || []).forEach((g) => gates.push({ type: g.type, qubit: q, target: g.target }));
+    }
+    return gates;
+  };
+
+  const handleExportQasm = async () => {
+    setQasmError(null);
+    try {
+      const { qasm } = await exportCircuitToQasm(numQubits, flattenGates());
+      setQasmModal({ mode: "export", text: qasm });
+    } catch (err) {
+      setQasmError("Failed to export QASM.");
+    }
+  };
+
+  const handleImportQasm = async (qasmText) => {
+    setQasmError(null);
+    try {
+      const { numQubits: n, gates } = await importCircuitFromQasm(qasmText);
+      const fresh = {};
+      for (let i = 0; i < n; i++) fresh[i] = [];
+      gates.forEach((g) => {
+        const gateDef = GATES.find((gd) => gd.type === g.type) || { type: g.type, label: g.type, short: g.type, color: "bg-gray-500/20 text-gray-400 border-gray-500" };
+        fresh[g.qubit].push({ ...gateDef, target: g.target });
+      });
+      setNumQubits(n);
+      setCircuit(fresh);
+      setQasmModal(null);
+    } catch (err) {
+      setQasmError(err?.response?.data?.error || "Invalid QASM — could not parse.");
+    }
   };
 
   return (
@@ -284,7 +459,22 @@ plt.close(fig2)
         </div>
         
         <div className="flex items-center gap-3">
+          <select
+            value={backend}
+            onChange={(e) => setBackend(e.target.value)}
+            className="px-3 py-2 text-xs font-bold rounded-lg border border-[var(--color-app-border)] bg-[var(--color-app-surface)] outline-none focus:border-[var(--color-app-primary)] cursor-pointer"
+            title="Simulation backend"
+          >
+            {BACKENDS.map((b) => (
+              <option key={b.id} value={b.id}>{b.label}</option>
+            ))}
+          </select>
           <Button variant="outline" onClick={clearCircuit}>Clear</Button>
+          <Button variant="outline" onClick={handleExportQasm}>↓ Export QASM</Button>
+          <Button variant="outline" onClick={() => setQasmModal({ mode: "import", text: "" })}>↑ Import QASM</Button>
+          <Button variant="outline" loading={comparing} onClick={runComparison}>
+            {comparing ? "Comparing..." : "⇄ Compare Backends"}
+          </Button>
           <Button variant="primary" loading={loading} onClick={runSimulation}>
             {loading ? "Running..." : "▶ Run Circuit"}
           </Button>
@@ -333,11 +523,53 @@ plt.close(fig2)
               ))}
             </div>
 
+            {/* Cross-Backend Comparison Results */}
+            {compareResults && (
+              <div className="mt-8 animate-fade-in">
+                <h3 className="text-xs font-bold uppercase tracking-[0.15em] text-[var(--color-app-primary)] mb-4 border-b border-[var(--color-app-border)] pb-2">
+                  Cross-Backend Comparison
+                </h3>
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                  {BACKENDS.map((b) => {
+                    const r = compareResults[b.id];
+                    return (
+                      <div key={b.id} className="app-glass rounded-xl p-4 border border-[var(--color-app-border)]">
+                        <div className={`text-xs font-bold uppercase tracking-wider mb-3 ${b.color}`}>{b.label}</div>
+                        {r?.errorText ? (
+                          <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 font-mono text-[10px] whitespace-pre-wrap max-h-40 overflow-y-auto">
+                            {r.errorText}
+                          </div>
+                        ) : r?.images && r.images.length > 1 ? (
+                          <img
+                            src={`data:image/png;base64,${r.images[1]}`}
+                            className="w-full object-contain invert brightness-90 hue-rotate-180"
+                            alt={`${b.label} histogram`}
+                          />
+                        ) : (
+                          <div className="text-xs text-[var(--color-app-text-muted)] italic">No output.</div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
             {/* Simulation Results */}
             {simResult && (
               <div className="mt-8 animate-fade-in">
-                <h3 className="text-xs font-bold uppercase tracking-[0.15em] text-[var(--color-app-primary)] mb-4 border-b border-[var(--color-app-border)] pb-2">
+                <h3 className="text-xs font-bold uppercase tracking-[0.15em] text-[var(--color-app-primary)] mb-4 border-b border-[var(--color-app-border)] pb-2 flex items-center gap-2">
                   Simulation Results
+                  <span className={`text-[10px] px-2 py-0.5 rounded-full border border-current ${BACKENDS.find((b) => b.id === backend)?.color}`}>
+                    {BACKENDS.find((b) => b.id === backend)?.label}
+                  </span>
+                  <button
+                    onClick={() => openTutor("Review my circuit — point out bugs and optimizations.", { code: outputPython, page: "Circuit Simulator" })}
+                    className="ml-auto text-[10px] normal-case tracking-normal font-semibold px-2.5 py-1 rounded-full transition-colors"
+                    style={{ border: "1px solid var(--color-app-primary)", color: "var(--color-app-primary)" }}
+                  >
+                    ✨ Ask AI Tutor
+                  </button>
                 </h3>
                 
                 {simResult.errorText ? (
@@ -356,6 +588,7 @@ plt.close(fig2)
                         <img src={`data:image/png;base64,${simResult.images[1]}`} className="max-h-64 object-contain invert brightness-90 hue-rotate-180" alt="Histogram" />
                       </div>
                     )}
+                    {stateProbs && <StateProbabilityHeatmap probabilities={stateProbs} />}
                   </div>
                 )}
                 
@@ -398,6 +631,43 @@ plt.close(fig2)
           </DragOverlay>
         </DndContext>
       </div>
+
+      {/* OpenQASM Export/Import Modal */}
+      {qasmModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={() => setQasmModal(null)}>
+          <div
+            className="w-full max-w-xl rounded-2xl p-6 app-glass border border-[var(--color-app-border)] shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 className="text-sm font-bold uppercase tracking-wider mb-1" style={{ color: "var(--color-app-text-main)" }}>
+              {qasmModal.mode === "export" ? "Export to OpenQASM 2.0" : "Import from OpenQASM 2.0"}
+            </h3>
+            <p className="text-xs mb-4" style={{ color: "var(--color-app-text-muted)" }}>
+              {qasmModal.mode === "export"
+                ? "Paste this into Qiskit, PennyLane, or Cirq notebooks that support OpenQASM."
+                : "Paste OpenQASM 2.0 code exported from Qiskit or another tool."}
+            </p>
+            <textarea
+              value={qasmModal.text}
+              onChange={(e) => setQasmModal({ ...qasmModal, text: e.target.value })}
+              readOnly={qasmModal.mode === "export"}
+              rows={10}
+              className="w-full rounded-lg p-3 font-mono text-xs outline-none resize-none"
+              style={{ background: "#161616", color: "#f4f4f4", border: "1px solid var(--color-app-border)" }}
+              placeholder={`OPENQASM 2.0;\ninclude "qelib1.inc";\nqreg q[2];\ncreg c[2];\nh q[0];\ncx q[0],q[1];`}
+            />
+            {qasmError && <p className="text-xs text-red-400 mt-2">{qasmError}</p>}
+            <div className="flex justify-end gap-2 mt-4">
+              <Button variant="outline" onClick={() => setQasmModal(null)}>Close</Button>
+              {qasmModal.mode === "export" ? (
+                <Button variant="primary" onClick={() => navigator.clipboard.writeText(qasmModal.text)}>Copy</Button>
+              ) : (
+                <Button variant="primary" onClick={() => handleImportQasm(qasmModal.text)}>Import</Button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

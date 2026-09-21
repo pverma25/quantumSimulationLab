@@ -53,13 +53,15 @@ export async function getCurrentUser(token) {
   return response.data;
 }
 
-export async function changePassword(oldPassword, newPassword) {
+export async function changePassword(oldPassword, newPassword, confirmPassword) {
   const response = await apiClient.put("/auth/change-password", {
     oldPassword,
     newPassword,
+    confirmPassword,
   });
   return response.data;
 }
+
 
 // ═══════════════════════════════════════════════════════
 // ALGORITHM APIs
@@ -244,8 +246,8 @@ export async function uploadImage(file) {
 // CHALLENGES APIs
 // ═══════════════════════════════════════════════════════
 
-export async function runChallengeCircuit(numQubits, gates, targetState) {
-  const response = await apiClient.post("/challenge/run", { numQubits, gates, targetState });
+export async function runChallengeCircuit(numQubits, gates, targetState, challengeId) {
+  const response = await apiClient.post("/challenge/run", { numQubits, gates, targetState, challengeId });
   return response.data;
 }
 
@@ -296,5 +298,69 @@ export const deleteCourse = async (id) => {
   const res = await apiClient.delete(`/courses/${id}`);
   return res.data;
 };
+
+// ═══════════════════════════════════════════════════════
+// AI TUTOR APIs (P5)
+// ═══════════════════════════════════════════════════════
+
+export async function chatWithTutor(message, history = [], context = {}) {
+  const res = await apiClient.post("/ai/chat", { message, history, context });
+  return res.data;
+}
+
+export async function explainConcept(concept) {
+  const res = await apiClient.post("/ai/explain", { concept });
+  return res.data;
+}
+
+export async function analyzeCircuit(payload) {
+  const res = await apiClient.post("/ai/analyze-circuit", payload);
+  return res.data;
+}
+
+export async function getRecommendations() {
+  const res = await apiClient.get("/ai/recommend");
+  return res.data;
+}
+
+// ═══════════════════════════════════════════════════════
+// PROGRESS APIs (P6)
+// ═══════════════════════════════════════════════════════
+
+export async function getMyProgress() {
+  const res = await apiClient.get("/progress/me");
+  return res.data;
+}
+
+export async function markLectureComplete(courseId, lectureIndex) {
+  const res = await apiClient.post(`/progress/course/${courseId}/lecture/${lectureIndex}`);
+  return res.data;
+}
+
+export async function recordAlgorithmRun(algorithmId) {
+  const res = await apiClient.post(`/progress/algorithm/${algorithmId}`);
+  return res.data;
+}
+
+export async function getCohortProgress() {
+  const res = await apiClient.get("/progress/cohort");
+  return res.data;
+}
+
+
+
+// ═══════════════════════════════════════════════════════
+// CIRCUIT INTEROP APIs (P8 — OpenQASM)
+// ═══════════════════════════════════════════════════════
+
+export async function exportCircuitToQasm(numQubits, gates) {
+  const res = await apiClient.post("/circuit/export-qasm", { numQubits, gates });
+  return res.data;
+}
+
+export async function importCircuitFromQasm(qasm) {
+  const res = await apiClient.post("/circuit/import-qasm", { qasm });
+  return res.data;
+}
 
 export default apiClient;

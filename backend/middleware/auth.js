@@ -1,5 +1,4 @@
 const jwt = require("jsonwebtoken");
-const User = require("../models/User");
 
 const JWT_SECRET = process.env.JWT_SECRET;
 
@@ -10,9 +9,9 @@ if (!JWT_SECRET) {
 
 /**
  * Middleware: Authenticate
- * Verifies JWT from Authorization header and attaches the current user to req.
+ * Verifies JWT from Authorization header and attaches user to req.
  */
-async function authenticate(req, res, next) {
+function authenticate(req, res, next) {
   const authHeader = req.headers.authorization;
 
   if (!authHeader || !authHeader.startsWith("Bearer ")) {
@@ -23,17 +22,7 @@ async function authenticate(req, res, next) {
 
   try {
     const decoded = jwt.verify(token, JWT_SECRET);
-    const user = await User.findById(decoded.id).select("-password");
-    if (!user) {
-      return res.status(401).json({ error: "Invalid or expired token." });
-    }
-
-    req.user = {
-      id: user._id,
-      username: user.username,
-      role: user.role,
-      name: user.name,
-    };
+    req.user = decoded; // { id, username, role }
     next();
   } catch (error) {
     return res.status(401).json({ error: "Invalid or expired token." });
@@ -51,4 +40,27 @@ function adminOnly(req, res, next) {
   next();
 }
 
-module.exports = { authenticate, adminOnly, JWT_SECRET };
+/**
+ * Middleware: Optional Authenticate
+ * Decodes JWT if present and attaches user to req, but never rejects
+ * the request when the token is missing or invalid. Used on routes that
+ * work for anonymous users but personalize behavior when logged in.
+ */
+function optionalAuthenticate(req, res, next) {
+  const authHeader = req.headers.authorization;
+
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    return next();
+  }
+
+  const token = authHeader.split(" ")[1];
+
+  try {
+    req.user = jwt.verify(token, JWT_SECRET);
+  } catch (error) {
+    // Ignore invalid/expired tokens on optional routes.
+  }
+  next();
+}
+
+module.exports = { authenticate, adminOnly, optionalAuthenticate, JWT_SECRET };

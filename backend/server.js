@@ -28,6 +28,10 @@ const analyticsRoutes = require("./routes/analyticsRoutes");
 const userRoutes = require("./routes/userRoutes");
 const courseRoutes = require("./routes/courseRoutes");
 const gnewsRoutes = require("./routes/gnewsRoutes");
+const aiRoutes = require("./routes/aiRoutes");
+const progressRoutes = require("./routes/progressRoutes");
+const circuitRoutes = require("./routes/circuitRoutes");
+
 
 const app = express();
 const PORT = process.env.PORT || 8000;
@@ -104,6 +108,10 @@ app.use("/api/analytics", analyticsRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/courses", courseRoutes);
 app.use("/api/gnews", gnewsRoutes);
+app.use("/api/ai", aiRoutes);
+app.use("/api/progress", progressRoutes);
+app.use("/api/circuit", circuitRoutes);
+
 
 // ─── Health check ────────────────────────────────
 app.get("/", (req, res) => {

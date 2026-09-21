@@ -3,6 +3,7 @@ import { Outlet } from "react-router-dom";
 import Navbar from "../components/Navbar/Navbar";
 import Sidebar from "../components/Sidebar/Sidebar";
 import Footer from "../components/Footer/Footer";
+import AITutorPanel from "../components/AITutor/AITutorPanel";
 
 export default function MainLayout() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(window.innerWidth >= 768);
@@ -63,6 +64,7 @@ export default function MainLayout() {
           </button>
         )}
       </div>
+      <AITutorPanel />
     </div>
   );
 }

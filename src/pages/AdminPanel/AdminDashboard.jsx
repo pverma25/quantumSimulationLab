@@ -63,6 +63,13 @@ export default function AdminDashboard() {
       icon: "🎓",
       path: "/admin/courses",
       color: "from-green-500 to-emerald-600",
+    },
+    {
+      title: "Instructor Dashboard",
+      desc: "Track student progress, completion rates, and struggling topics",
+      icon: "📈",
+      path: "/admin/instructor",
+      color: "from-indigo-500 to-violet-600",
     }
   ];
 

@@ -9,7 +9,7 @@ import {
   closestCenter,
 } from "@dnd-kit/core";
 import { CSS } from "@dnd-kit/utilities";
-import { runChallengeCircuit, getChallenges } from "../../services/api";
+import { runChallengeCircuit, getChallenges, getMyProgress } from "../../services/api";
 
 const GATES_DB = {
   "H": { type: "H", label: "H", short: "H", color: "bg-blue-500/20 text-blue-400 border-blue-500" },
@@ -109,6 +109,7 @@ export default function CircuitChallengesPage() {
   
   const [runStatus, setRunStatus] = useState("idle"); // idle, running, success, fail
   const [feedback, setFeedback] = useState(null);
+  const [completedIds, setCompletedIds] = useState(new Set());
 
   useEffect(() => {
     async function fetchAll() {
@@ -126,6 +127,15 @@ export default function CircuitChallengesPage() {
       }
     }
     fetchAll();
+
+    getMyProgress()
+      .then((data) => {
+        const ids = new Set(
+          data.progress.challengeProgress.filter((c) => c.completed).map((c) => c.challenge?.toString?.() || c.challenge)
+        );
+        setCompletedIds(ids);
+      })
+      .catch(() => {}); // Not logged in / unavailable — badges just won't show
   }, []);
 
   useEffect(() => {
@@ -186,11 +196,12 @@ export default function CircuitChallengesPage() {
     });
     
     try {
-      const res = await runChallengeCircuit(challenge.numQubits, gatesList, challenge.targetState);
+      const res = await runChallengeCircuit(challenge.numQubits, gatesList, challenge.targetState, challenge._id);
       
       if (res.success) {
         setRunStatus("success");
         setFeedback({ msg: "Challenge Complete! Target state achieved.", type: "success" });
+        setCompletedIds((prev) => new Set(prev).add(challenge._id));
       } else {
         setRunStatus("fail");
         setFeedback({ msg: "Incorrect state. Keep trying!", type: "error" });
@@ -255,9 +266,23 @@ export default function CircuitChallengesPage() {
         
         {/* Sidebar: Challenge Selector */}
         <div className="w-full lg:w-80 bg-[var(--color-app-surface)] border-r border-[var(--color-app-border)] p-6 overflow-y-auto shrink-0 custom-scrollbar">
-          <h3 className="text-xs font-bold uppercase tracking-[0.15em] text-[var(--color-app-accent)] mb-4 border-b border-[var(--color-app-border)] pb-2">
+          <h3 className="text-xs font-bold uppercase tracking-[0.15em] text-[var(--color-app-accent)] mb-1 pb-2 flex items-center justify-between border-b border-[var(--color-app-border)]">
             Select Challenge
+            {challenges.length > 0 && (
+              <span className="normal-case tracking-normal font-semibold text-[var(--color-app-text-muted)]">
+                {completedIds.size}/{challenges.length} done
+              </span>
+            )}
           </h3>
+          <div className="w-full h-1.5 rounded-full bg-[var(--color-app-surface-hover)] mb-4 overflow-hidden">
+            <div
+              className="h-full rounded-full transition-all"
+              style={{
+                width: `${challenges.length ? (completedIds.size / challenges.length) * 100 : 0}%`,
+                background: "linear-gradient(90deg, var(--color-app-primary), var(--color-app-accent))",
+              }}
+            />
+          </div>
           <div className="flex flex-col gap-3">
             {challenges.map((ch, idx) => (
               <button
@@ -269,7 +294,12 @@ export default function CircuitChallengesPage() {
                     : "bg-[var(--color-app-base)] border-[var(--color-app-border)] text-[var(--color-app-text-light)] hover:border-[var(--color-app-border-light)]"
                 }`}
               >
-                <div className="font-bold text-sm">{ch.title}</div>
+                <div className="font-bold text-sm flex items-center gap-2">
+                  {ch.title}
+                  {completedIds.has(ch._id) && (
+                    <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-green-500/15 text-green-500 border border-green-500/30">✓ Done</span>
+                  )}
+                </div>
                 <div className="text-xs mt-1 opacity-70">{ch.numQubits} Qubit{ch.numQubits > 1 ? 's' : ''}</div>
               </button>
             ))}

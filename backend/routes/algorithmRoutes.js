@@ -31,8 +31,11 @@ const { authenticate, adminOnly } = require("../middleware/auth");
 // ─── Public Routes ──────────────────────────────────
 router.get("/algorithms", getAlgorithms);
 router.get("/algorithms/:id", getAlgorithmById);
-router.post("/run", runAlgorithm);
 router.get("/educational/:algorithmId", getEducationalContent);
+
+// Spawns a real Python/papermill process for up to 120s — requires login,
+// same as the Algorithm page it's called from.
+router.post("/run", authenticate, runAlgorithm);
 
 // ─── Admin Routes ───────────────────────────────────
 router.post("/algorithms", authenticate, adminOnly, createAlgorithm);

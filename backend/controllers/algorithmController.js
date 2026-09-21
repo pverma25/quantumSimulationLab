@@ -8,7 +8,7 @@
  */
 
 const Algorithm = require("../models/Algorithm");
-const { exec } = require("child_process");
+const { execFile } = require("child_process");
 const fs = require("fs");
 const path = require("path");
 const { extractNotebookOutputs } = require("./sandboxController");
@@ -138,8 +138,10 @@ async function runAlgorithm(req, res) {
 
   const outputNb = path.join(__dirname, `../notebooks/output_${Date.now()}.ipynb`);
   
-  // Build parameter arguments for Papermill
-  let paramArgs = "";
+  // Build parameter arguments for Papermill.
+  // Passed as a real argv array via execFile (no shell), so parameter values
+  // can never break out into shell metacharacters/command injection.
+  const args = ["-m", "papermill", inputNb, outputNb];
   if (parameters) {
       for (const [key, value] of Object.entries(parameters)) {
           // Map frontend parameter names to notebook variable names
@@ -156,20 +158,15 @@ async function runAlgorithm(req, res) {
           if (key === "Secret String") varName = "secret_string";
           if (key === "Precision Qubits") varName = "precision_qubits";
           if (key === "Phase (θ)") varName = "phase_theta";
-          
-          if (typeof value === 'string') {
-              paramArgs += ` -p ${varName} "${value}"`;
-          } else {
-              paramArgs += ` -p ${varName} ${value}`;
-          }
+
+          args.push("-p", varName, String(value));
       }
   }
+  args.push("-k", "python3", "-l", "python");
 
-  const command = `"${PYTHON_PATH}" -m papermill "${inputNb}" "${outputNb}" ${paramArgs} -k python3 -l python`;
+  console.log("Running papermill with args:", args);
 
-  console.log("Running command:", command);
-
-  exec(command, { timeout: 120000 }, (error, stdout, stderr) => {
+  execFile(PYTHON_PATH, args, { timeout: 120000 }, (error, stdout, stderr) => {
     if (error) {
       console.error("Papermill execution error:", error.message);
       if (!fs.existsSync(outputNb)) {

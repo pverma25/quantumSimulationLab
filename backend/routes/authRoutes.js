@@ -6,7 +6,7 @@ const { authenticate } = require("../middleware/auth");
 router.post("/auth/register", register);
 router.post("/auth/login", login);
 router.post("/auth/google-login", googleLogin);
-router.put("/auth/change-password", authenticate, changePassword);
 router.get("/auth/me", authenticate, getMe);
+router.put("/auth/change-password", authenticate, changePassword);
 
 module.exports = router;

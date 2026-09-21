@@ -31,3 +31,16 @@ backend/uploads/
 *.njsproj
 *.sln
 *.sw?
+
+# Archives & Documentation exports
+*.zip
+*.tar.gz
+*.pdf
+QuantumLab_Project_Documentation.html
+architecture_diagram.png
+
+# Python cache & temporary scripts
+__pycache__/
+*.py[cod]
+*$py.class
+patch_doc*.py

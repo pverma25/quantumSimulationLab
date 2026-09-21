@@ -4,9 +4,7 @@
   "description": "QuantumLab Express API server",
   "main": "server.js",
   "scripts": {
-    "import-db": "node ./scripts/import_db.js",
     "start": "node server.js",
-    "start:render": "npm run import-db && npm start",
     "dev": "node --watch server.js"
   },
   "keywords": [],
@@ -14,6 +12,7 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
+    "@google/generative-ai": "^0.24.1",
     "bcryptjs": "^3.0.3",
     "cloudinary": "^1.41.3",
     "cors": "^2.8.5",
@@ -29,6 +28,7 @@
     "mongoose": "^9.7.4",
     "multer": "^2.2.0",
     "multer-storage-cloudinary": "^4.0.0",
+    "pdfkit": "^0.19.1",
     "redis": "^6.1.0"
   }
 }

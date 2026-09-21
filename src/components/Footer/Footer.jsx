@@ -5,9 +5,11 @@ import { APP_NAME, APP_ORG } from "../../utils/constants";
 const footerLinks = {
   Platform: [
     { label: "Dashboard", path: "/dashboard" },
+    { label: "Courses", path: "/courses" },
     { label: "Quantum Docs", path: "/docs" },
     { label: "Blogs", path: "/blogs" },
     { label: "News", path: "/news" },
+
   ],
   Tools: [
     { label: "Bloch Sphere", path: "/blochsphere" },

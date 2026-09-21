@@ -5,15 +5,26 @@ const path = require("path");
 const PYTHON_PATH = process.env.PYTHON_PATH || "python3";
 
 function runChallengeCircuit(req, res) {
-  const { numQubits, gates, targetState } = req.body;
+  const { gates, targetState, challengeId } = req.body;
+  const rawNumQubits = req.body.numQubits;
 
-  if (!numQubits || !Array.isArray(gates) || !targetState) {
+  if (!rawNumQubits || !Array.isArray(gates) || !targetState) {
     return res.status(400).json({ error: "Invalid payload. Required: numQubits, gates, targetState." });
+  }
+
+  // Strictly validate numQubits as a small positive integer BEFORE it is ever
+  // interpolated into the generated Python source below — it must never be
+  // used as a raw string, or an attacker could inject arbitrary Python code.
+  const numQubits = Number.isInteger(rawNumQubits)
+    ? rawNumQubits
+    : parseInt(rawNumQubits, 10);
+  if (!Number.isInteger(numQubits) || numQubits < 1 || numQubits > 10 || String(numQubits) !== String(rawNumQubits).trim()) {
+    return res.status(400).json({ error: "numQubits must be an integer between 1 and 10." });
   }
 
   // Construct the Python script securely
   // We do NOT execute user-provided code, we strictly map their JSON to safe Qiskit commands.
-  
+
   let pythonCode = `
 import json
 import numpy as np
@@ -95,6 +106,9 @@ except Exception as e:
 
     try {
       const result = JSON.parse(stdout.trim());
+      if (req.user && challengeId) {
+        recordChallengeCompletion(req.user.id, challengeId, !!result.success);
+      }
       res.json(result);
     } catch (e) {
       console.error("Failed to parse Python output:", stdout);
@@ -105,6 +119,7 @@ except Exception as e:
 
 // CRUD for Challenges
 const Challenge = require("../models/Challenge");
+const { recordChallengeCompletion } = require("./progressController");
 
 async function getChallenges(req, res) {
   try {

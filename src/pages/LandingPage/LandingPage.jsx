@@ -48,42 +48,61 @@ function AnimatedSection({ children, className = "", delay = 0 }) {
 
 /* ─── Data ────────────────────────────────────────── */
 const stats = [
-  { value: "16+", label: "Algorithms" },
-  { value: "6", label: "Tools" },
-  { value: "20+", label: "Max Qubits" },
-  { value: "∞", label: "Simulations" },
+  { value: "12+", label: "Algorithms" },
+  { value: "3", label: "Sim Backends" },
+  { value: "5", label: "Video Courses" },
+  { value: "24/7", label: "AI Tutor" },
 ];
 
 const features = [
   {
-    icon: "⚛️",
-    title: "Algorithm Library",
-    description: "16+ pre-loaded quantum algorithms from Deutsch to Shor's, each with detailed theory, proofs, and interactive simulation.",
+    icon: "🤖",
+    title: "AI Tutor",
+    description: "A Gemini-powered assistant built into every page — explains concepts on demand, reviews your circuits for bugs and optimizations, and recommends what to learn next based on your progress.",
+    isNew: true,
   },
   {
     icon: "🔬",
-    title: "Real-Time Simulation",
-    description: "Execute actual Qiskit circuits on IBM's Aer Simulator. Visualize circuit diagrams, probability histograms, and Bloch spheres.",
+    title: "Multi-Backend Simulation",
+    description: "Run the same circuit on Qiskit Aer, PennyLane, or Cirq — or compare all three side-by-side and see how each backend reports the results.",
+    isNew: true,
+  },
+  {
+    icon: "🎓",
+    title: "Courses & Lectures",
+    description: "Structured video courses from IBM's own quantum curriculum, with per-lecture progress tracking and a comprehensive learning experience.",
+    isNew: true,
+  },
+  {
+    icon: "⚛️",
+    title: "Algorithm Library",
+    description: "12+ pre-loaded quantum algorithms from Deutsch to Shor's, each with detailed theory, proofs, and interactive simulation.",
   },
   {
     icon: "💻",
     title: "Quantum Sandbox",
-    description: "Write and run custom Python/Qiskit code in a Colab-like environment with multi-cell support and live output.",
+    description: "Write and run custom Python code in a Colab-like environment — with ready-made templates for Qiskit, PennyLane, and Cirq.",
   },
   {
     icon: "🔧",
-    title: "Circuit Builder",
-    description: "Drag-and-drop quantum gates to build circuits visually. See the generated Qiskit code in real time.",
+    title: "Visual Circuit Builder",
+    description: "Drag-and-drop quantum gates to build circuits visually, see the generated code in real time, and export or import circuits as OpenQASM.",
   },
   {
     icon: "📚",
-    title: "Quantum Docs",
-    description: "Learn quantum computing from scratch with W3Schools-style interactive documentation covering qubits, gates, and algorithms.",
+    title: "Qiskit Reference Docs",
+    description: "A real API reference manual — gate tables with matrices, a Qiskit syntax cheatsheet, and SDK guides for circuits, transpilation, and primitives.",
   },
   {
-    icon: "🎮",
-    title: "Quantum Playground",
-    description: "Interactive QudaQ-inspired platform for hands-on quantum experiments. Build, test, and visualize quantum circuits.",
+    icon: "🏆",
+    title: "Circuit Challenges",
+    description: "Gamified drag-and-drop puzzles that check your circuit against a target quantum state, with completion badges tracked on your dashboard.",
+  },
+  {
+    icon: "📊",
+    title: "Instructor Dashboard",
+    description: "A cohort-wide analytics view for educators — completion rates, challenge attempts, and top performers across every enrolled student.",
+    isNew: true,
   },
 ];
 
@@ -149,9 +168,10 @@ export default function LandingPage() {
             </motion.h1>
 
             <motion.p variants={fadeUp} initial="hidden" animate="visible" custom={2} className="landing-description">
-              An interactive platform for quantum algorithm research,
-              simulation, and experimentation. Powered by IBM Qiskit and built
-              for Scientific Analysis Group (SAG).
+              An AI-powered platform for quantum algorithm research, learning,
+              and experimentation — simulate on Qiskit, PennyLane, or Cirq,
+              get real-time help from an AI tutor, and learn at your own pace
+              along the way. Built for Scientific Analysis Group (SAG), DRDO.
             </motion.p>
 
             <motion.div variants={fadeUp} initial="hidden" animate="visible" custom={3} className="landing-hero-actions">
@@ -185,6 +205,66 @@ export default function LandingPage() {
           </motion.div>
         </div>
       </section>
+
+      {/* ─── AI TUTOR SPOTLIGHT ───────────────────────── */}
+      <AnimatedSection className="landing-ai-spotlight">
+        <div className="landing-ai-spotlight-content">
+          <div className="landing-ai-spotlight-text">
+            <div className="landing-badge">
+              <span className="landing-badge-dot" />
+              New — AI-Powered Tutoring
+            </div>
+            <h2 className="landing-ai-spotlight-title">
+              Meet your <span className="landing-title-gradient">AI Tutor</span>
+            </h2>
+            <p className="landing-ai-spotlight-desc">
+              Built into every page of the platform, powered by Google Gemini.
+              Ask it to explain a concept, hand it your circuit for a bug
+              check, or let it recommend your next course based on how you're
+              actually progressing.
+            </p>
+            <ul className="landing-ai-spotlight-list">
+              <li>💬 Context-aware chat — it sees the page and code you're working on</li>
+              <li>🩺 Circuit review — flags bugs and suggests gate-level optimizations</li>
+              <li>🧭 Personalized paths — recommends courses and challenges from your progress</li>
+            </ul>
+            <motion.button
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              onClick={handleGetStarted}
+              className="landing-btn-primary"
+            >
+              Try the AI Tutor →
+            </motion.button>
+          </div>
+
+          <motion.div
+            initial={{ opacity: 0, x: 30 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+            className="landing-ai-mockup"
+          >
+            <div className="landing-ai-mockup-header">
+              <span className="landing-ai-mockup-dot" />
+              <span>AI Tutor</span>
+            </div>
+            <div className="landing-ai-mockup-body">
+              <div className="landing-ai-bubble landing-ai-bubble-user">Why did my Bell state come out |01⟩ instead of |00⟩/|11⟩?</div>
+              <div className="landing-ai-bubble landing-ai-bubble-ai">
+                Your CX gate has the control and target swapped — it should be
+                <code> qc.cx(0, 1)</code>, entangling qubit 1 <em>onto</em> qubit 0's
+                superposition. Right now it's reading qubit 1 (in |0⟩) as the control.
+              </div>
+              <div className="landing-ai-bubble landing-ai-bubble-user">What should I learn next?</div>
+              <div className="landing-ai-bubble landing-ai-bubble-ai">
+                You've completed <strong>Quantum Computing Fundamentals</strong> —
+                try <strong>Grover's Algorithm</strong> next, it builds directly on the entanglement concepts you just practiced.
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      </AnimatedSection>
 
       {/* ─── STATS SECTION ────────────────────────────── */}
       <AnimatedSection className="landing-stats">
@@ -220,6 +300,7 @@ export default function LandingPage() {
         >
           {features.map((feature) => (
             <motion.div key={feature.title} variants={fadeIn} className="landing-feature-card">
+              {feature.isNew && <span className="landing-feature-new-badge">NEW</span>}
               <div className="landing-feature-icon">{feature.icon}</div>
               <h3 className="landing-feature-title">{feature.title}</h3>
               <p className="landing-feature-desc">{feature.description}</p>
@@ -329,8 +410,9 @@ export default function LandingPage() {
         >
           <h2 className="landing-cta-title">Ready to Explore Quantum Computing?</h2>
           <p className="landing-cta-desc">
-            Start running quantum algorithms, visualize results, and experiment
-            with your own Qiskit code. Join the quantum revolution today.
+            Run quantum algorithms across three backends, get help from your
+            AI tutor whenever you're stuck, and learn at your own pace.
+            Join the quantum revolution today.
           </p>
           <div className="landing-cta-actions">
             <motion.button

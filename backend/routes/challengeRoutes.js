@@ -1,7 +1,7 @@
 const express = require("express");
 const router = express.Router();
-const { authenticate, adminOnly } = require("../middleware/auth");
-const { 
+const { authenticate, adminOnly, optionalAuthenticate } = require("../middleware/auth");
+const {
   runChallengeCircuit,
   getChallenges,
   createChallenge,
@@ -9,8 +9,8 @@ const {
   deleteChallenge
 } = require("../controllers/challengeController");
 
-// Public (authenticated users can run and get)
-router.post("/challenge/run", runChallengeCircuit);
+// Public (authenticated users get progress tracking; anonymous users can still run)
+router.post("/challenge/run", optionalAuthenticate, runChallengeCircuit);
 router.get("/challenges", getChallenges);
 
 // Admin only (CRUD)

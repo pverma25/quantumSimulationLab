@@ -2,6 +2,7 @@ import { BrowserRouter } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
 import { AlgorithmProvider } from "./context/AlgorithmContext";
 import { ThemeProvider } from "./context/ThemeContext";
+import { AITutorProvider } from "./context/AITutorContext";
 import AppRoutes from "./routes/AppRoutes";
 import useSmoothScroll from "./hooks/useSmoothScroll";
 import usePageTracking from "./hooks/usePageTracking";
@@ -31,7 +32,9 @@ function App() {
         <BrowserRouter>
           <AuthProvider>
             <AlgorithmProvider>
-              <AppInner />
+              <AITutorProvider>
+                <AppInner />
+              </AITutorProvider>
             </AlgorithmProvider>
           </AuthProvider>
         </BrowserRouter>
