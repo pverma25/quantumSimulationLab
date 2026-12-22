@@ -11,6 +11,8 @@ import Button from "../../components/Button/Button";
 import { useAITutor } from "../../context/AITutorContext";
 import { exportCircuitToQasm, importCircuitFromQasm } from "../../services/api";
 import StateProbabilityHeatmap from "../../components/StateProbabilityHeatmap/StateProbabilityHeatmap";
+import NoiseComparisonPanel from "../../components/NoiseComparisonPanel/NoiseComparisonPanel";
+import { NOISE_PRESETS, simulateCircuitComparison } from "../../utils/quantumNoiseEngine";
 
 const GATES = [
   { type: "I", label: "I (Spacer)", short: "I", color: "bg-[var(--color-app-surface-hover)] text-[var(--color-app-text-muted)] border-[var(--color-app-border)] border-dashed" },
@@ -35,15 +37,18 @@ const BACKENDS = [
 ];
 
 /** Builds executable Python for the chosen backend from the shared gate-wire model. */
-function generateCode(backend, numQubits, circuit, hasMeasureGate) {
-  if (backend === "pennylane") return generatePennyLaneCode(numQubits, circuit);
-  if (backend === "cirq") return generateCirqCode(numQubits, circuit);
-  return generateQiskitCode(numQubits, circuit, hasMeasureGate);
+function generateCode(backend, numQubits, circuit, hasMeasureGate, noiseConfig = null) {
+  if (backend === "pennylane") return generatePennyLaneCode(numQubits, circuit, noiseConfig);
+  if (backend === "cirq") return generateCirqCode(numQubits, circuit, noiseConfig);
+  return generateQiskitCode(numQubits, circuit, hasMeasureGate, noiseConfig);
 }
 
-function generateQiskitCode(numQubits, circuit, hasMeasureGate) {
+function generateQiskitCode(numQubits, circuit, hasMeasureGate, noiseConfig = null) {
   let pyCode = `from qiskit import QuantumCircuit, transpile\n`;
-  pyCode += `from qiskit_aer import Aer\n`;
+  pyCode += `from qiskit_aer import AerSimulator\n`;
+  if (noiseConfig) {
+    pyCode += `from qiskit_aer.noise import NoiseModel, depolarizing_error, thermal_relaxation_error, ReadoutError\n`;
+  }
   pyCode += `from qiskit.quantum_info import Statevector\n`;
   pyCode += `import json, numpy as np\n\n`;
 
@@ -80,7 +85,18 @@ fig = circuit_drawer(qc, output='mpl')
 display(fig)
 plt.close(fig)
 
-simulator = Aer.get_backend('aer_simulator')
+${noiseConfig ? `# ─── Realistic Hardware Noise Model (${noiseConfig.label || "Custom"}) ───
+noise_model = NoiseModel()
+err_1q = depolarizing_error(${noiseConfig.p1}, 1)
+err_2q = depolarizing_error(${noiseConfig.p2}, 2)
+noise_model.add_all_qubit_quantum_error(err_1q, ['h', 'x', 'y', 'z', 's', 't', 'sx', 'sdg', 'tdg', 'id'])
+noise_model.add_all_qubit_quantum_error(err_2q, ['cx', 'swap'])
+${noiseConfig.t1Us && noiseConfig.t2Us ? `t1_ns, t2_ns = ${noiseConfig.t1Us}e3, min(${noiseConfig.t2Us}e3, 2 * ${noiseConfig.t1Us}e3)
+noise_model.add_all_qubit_quantum_error(thermal_relaxation_error(t1_ns, t2_ns, ${noiseConfig.gateTime1qNs || 35}), ['h', 'x', 'y', 'z', 's', 't', 'sx', 'sdg', 'tdg'])` : ""}
+${noiseConfig.readoutError > 0 ? `p_ro = ${noiseConfig.readoutError}
+noise_model.add_all_qubit_readout_error(ReadoutError([[1 - p_ro, p_ro], [p_ro, 1 - p_ro]]))` : ""}
+simulator = AerSimulator(noise_model=noise_model)
+` : `simulator = AerSimulator()`}
 compiled = transpile(qc, simulator)
 job = simulator.run(compiled, shots=1000)
 counts = job.result().get_counts()
@@ -102,9 +118,10 @@ const PENNYLANE_GATE_MAP = {
   H: "Hadamard", X: "PauliX", Y: "PauliY", Z: "PauliZ", S: "S", T: "T", SX: "SX", I: "Identity",
 };
 
-function generatePennyLaneCode(numQubits, circuit) {
+function generatePennyLaneCode(numQubits, circuit, noiseConfig = null) {
   let py = `import pennylane as qml\nimport matplotlib.pyplot as plt\n\n`;
-  py += `dev = qml.device("default.qubit", wires=${numQubits}, shots=1000)\n\n`;
+  const devName = noiseConfig ? "default.mixed" : "default.qubit";
+  py += `dev = qml.device("${devName}", wires=${numQubits}, shots=1000)\n\n`;
   py += `@qml.qnode(dev)\ndef circuit():\n`;
 
   let bodyLines = [];
@@ -113,18 +130,38 @@ function generatePennyLaneCode(numQubits, circuit) {
       if (gate.type === "M" || gate.type === "I") return; // measurement is implicit; identity is a no-op for state
       if (gate.type === "CX") {
         const target = gate.target !== undefined ? gate.target : (q + 1) % numQubits;
-        if (numQubits > 1 && target !== q) bodyLines.push(`    qml.CNOT(wires=[${q}, ${target}])`);
+        if (numQubits > 1 && target !== q) {
+          bodyLines.push(`    qml.CNOT(wires=[${q}, ${target}])`);
+          if (noiseConfig && noiseConfig.p2 > 0) {
+            bodyLines.push(`    qml.DepolarizingChannel(${noiseConfig.p2}, wires=${q})`);
+            bodyLines.push(`    qml.DepolarizingChannel(${noiseConfig.p2}, wires=${target})`);
+          }
+        }
       } else if (gate.type === "SWAP") {
         const target = gate.target !== undefined ? gate.target : (q + 1) % numQubits;
-        if (numQubits > 1 && target !== q) bodyLines.push(`    qml.SWAP(wires=[${q}, ${target}])`);
+        if (numQubits > 1 && target !== q) {
+          bodyLines.push(`    qml.SWAP(wires=[${q}, ${target}])`);
+          if (noiseConfig && noiseConfig.p2 > 0) {
+            bodyLines.push(`    qml.DepolarizingChannel(${noiseConfig.p2}, wires=${q})`);
+            bodyLines.push(`    qml.DepolarizingChannel(${noiseConfig.p2}, wires=${target})`);
+          }
+        }
       } else if (gate.type === "SDG") {
         bodyLines.push(`    qml.adjoint(qml.S)(wires=${q})`);
+        if (noiseConfig && noiseConfig.p1 > 0) bodyLines.push(`    qml.DepolarizingChannel(${noiseConfig.p1}, wires=${q})`);
       } else if (gate.type === "TDG") {
         bodyLines.push(`    qml.adjoint(qml.T)(wires=${q})`);
+        if (noiseConfig && noiseConfig.p1 > 0) bodyLines.push(`    qml.DepolarizingChannel(${noiseConfig.p1}, wires=${q})`);
       } else if (PENNYLANE_GATE_MAP[gate.type]) {
         bodyLines.push(`    qml.${PENNYLANE_GATE_MAP[gate.type]}(wires=${q})`);
+        if (noiseConfig && noiseConfig.p1 > 0) bodyLines.push(`    qml.DepolarizingChannel(${noiseConfig.p1}, wires=${q})`);
       }
     });
+  }
+  if (noiseConfig && noiseConfig.readoutError > 0) {
+    for (let q = 0; q < numQubits; q++) {
+      bodyLines.push(`    qml.BitFlip(${noiseConfig.readoutError}, wires=${q})`);
+    }
   }
   if (bodyLines.length === 0) bodyLines.push(`    qml.Identity(wires=0)`);
   py += bodyLines.join("\n") + "\n";
@@ -142,7 +179,7 @@ const CIRQ_GATE_MAP = {
   H: "H", X: "X", Y: "Y", Z: "Z", S: "S", T: "T",
 };
 
-function generateCirqCode(numQubits, circuit) {
+function generateCirqCode(numQubits, circuit, noiseConfig = null) {
   let py = `import cirq\nimport matplotlib.pyplot as plt\n\n`;
   py += `qubits = cirq.LineQubit.range(${numQubits})\ncircuit = cirq.Circuit()\n`;
 
@@ -151,27 +188,40 @@ function generateCirqCode(numQubits, circuit) {
       if (gate.type === "M" || gate.type === "I") return;
       if (gate.type === "CX") {
         const target = gate.target !== undefined ? gate.target : (q + 1) % numQubits;
-        if (numQubits > 1 && target !== q) py += `circuit.append(cirq.CNOT(qubits[${q}], qubits[${target}]))\n`;
+        if (numQubits > 1 && target !== q) {
+          py += `circuit.append(cirq.CNOT(qubits[${q}], qubits[${target}]))\n`;
+          if (noiseConfig && noiseConfig.p2 > 0) py += `circuit.append(cirq.depolarize(${noiseConfig.p2}).on_each(qubits[${q}], qubits[${target}]))\n`;
+        }
       } else if (gate.type === "SWAP") {
         const target = gate.target !== undefined ? gate.target : (q + 1) % numQubits;
-        if (numQubits > 1 && target !== q) py += `circuit.append(cirq.SWAP(qubits[${q}], qubits[${target}]))\n`;
+        if (numQubits > 1 && target !== q) {
+          py += `circuit.append(cirq.SWAP(qubits[${q}], qubits[${target}]))\n`;
+          if (noiseConfig && noiseConfig.p2 > 0) py += `circuit.append(cirq.depolarize(${noiseConfig.p2}).on_each(qubits[${q}], qubits[${target}]))\n`;
+        }
       } else if (gate.type === "SX") {
         py += `circuit.append((cirq.X**0.5)(qubits[${q}]))\n`;
+        if (noiseConfig && noiseConfig.p1 > 0) py += `circuit.append(cirq.depolarize(${noiseConfig.p1}).on(qubits[${q}]))\n`;
       } else if (gate.type === "SDG") {
         py += `circuit.append((cirq.S**-1)(qubits[${q}]))\n`;
+        if (noiseConfig && noiseConfig.p1 > 0) py += `circuit.append(cirq.depolarize(${noiseConfig.p1}).on(qubits[${q}]))\n`;
       } else if (gate.type === "TDG") {
         py += `circuit.append((cirq.T**-1)(qubits[${q}]))\n`;
+        if (noiseConfig && noiseConfig.p1 > 0) py += `circuit.append(cirq.depolarize(${noiseConfig.p1}).on(qubits[${q}]))\n`;
       } else if (CIRQ_GATE_MAP[gate.type]) {
         py += `circuit.append(cirq.${CIRQ_GATE_MAP[gate.type]}(qubits[${q}]))\n`;
+        if (noiseConfig && noiseConfig.p1 > 0) py += `circuit.append(cirq.depolarize(${noiseConfig.p1}).on(qubits[${q}]))\n`;
       }
     });
+  }
+  if (noiseConfig && noiseConfig.readoutError > 0) {
+    py += `circuit.append(cirq.bit_flip(${noiseConfig.readoutError}).on_each(*qubits))\n`;
   }
 
   py += `circuit.append(cirq.measure(*qubits, key="result"))\n\n`;
   py += `fig, ax = plt.subplots(figsize=(max(6, ${numQubits}), 2))\n`;
   py += `ax.text(0.01, 0.5, str(circuit), fontfamily="monospace", fontsize=10, va="center")\n`;
   py += `ax.axis("off")\ndisplay(fig)\nplt.close(fig)\n\n`;
-  py += `simulator = cirq.Simulator()\nresult = simulator.run(circuit, repetitions=1000)\n`;
+  py += `simulator = ${noiseConfig ? "cirq.DensityMatrixSimulator()" : "cirq.Simulator()"}\nresult = simulator.run(circuit, repetitions=1000)\n`;
   py += `hist = result.histogram(key="result")\n`;
   py += `labels = [f"|{format(k, '0${numQubits}b')}⟩" for k in hist.keys()]\n`;
   py += `fig2, ax2 = plt.subplots()\nax2.bar(labels, hist.values(), color="#f28c28")\n`;
@@ -281,6 +331,28 @@ export default function CircuitSimulatorPage() {
   const [qasmError, setQasmError] = useState(null);
   const [stateProbs, setStateProbs] = useState(null);
 
+  // Separate Ideal vs. Noisy (Hardware Test) Simulation Modes
+  const [simMode, setSimMode] = useState("ideal"); // "ideal" | "noisy" | "compare"
+  const [noisePresetId, setNoisePresetId] = useState("ibm_eagle");
+  const [noiseParams, setNoiseParams] = useState(() => ({ ...NOISE_PRESETS[0] }));
+  const [noiseComparison, setNoiseComparison] = useState(null);
+
+  const handleNoisePresetChange = (presetId) => {
+    setNoisePresetId(presetId);
+    const found = NOISE_PRESETS.find((p) => p.id === presetId);
+    if (found) setNoiseParams({ ...found });
+  };
+
+  const updateNoiseParam = (key, value) => {
+    setNoisePresetId("custom");
+    setNoiseParams((prev) => ({
+      ...prev,
+      id: "custom",
+      label: "Custom Noise Profile",
+      [key]: value,
+    }));
+  };
+
   const handleDragStart = (event) => {
     setActiveDragItem(event.active.data.current);
   };
@@ -343,6 +415,8 @@ export default function CircuitSimulatorPage() {
     setSimResult(null);
     setOutputPython("");
     setCompareResults(null);
+    setStateProbs(null);
+    setNoiseComparison(null);
   };
 
   const hasMeasureGate = () => {
@@ -357,8 +431,26 @@ export default function CircuitSimulatorPage() {
     setSimResult(null);
     setCompareResults(null);
     setStateProbs(null);
+    setNoiseComparison(null);
 
-    const pyCode = generateCode(backend, numQubits, circuit, hasMeasureGate());
+    const activeNoise = simMode === "ideal" ? null : noiseParams;
+    const pyCode = generateCode(backend, numQubits, circuit, hasMeasureGate(), activeNoise);
+
+    let localComp = null;
+    if (numQubits <= 6) {
+      try {
+        localComp = simulateCircuitComparison(
+          numQubits,
+          circuit,
+          activeNoise || { p1: 0, p2: 0, t1Us: 0, t2Us: 0, readoutError: 0, shots: 1000 }
+        );
+        if (simMode !== "ideal") {
+          setNoiseComparison(localComp);
+        }
+      } catch (localErr) {
+        console.warn("Local density-matrix preview skipped:", localErr.message);
+      }
+    }
 
     try {
       const { runSandboxCode } = await import("../../services/api");
@@ -375,7 +467,15 @@ export default function CircuitSimulatorPage() {
       setSimResult(data);
     } catch (err) {
       console.error(err);
-      setSimResult({ errorText: "Failed to connect to simulation backend." });
+      if (localComp) {
+        setStateProbs(simMode === "noisy" ? localComp.noisyProbs : localComp.idealProbs);
+        setSimResult({
+          images: [],
+          console: `Backend offline — executed via local Density-Matrix Engine (${simMode.toUpperCase()} mode).`,
+        });
+      } else {
+        setSimResult({ errorText: "Failed to connect to simulation backend." });
+      }
     }
 
     setOutputPython(pyCode);
@@ -503,18 +603,148 @@ export default function CircuitSimulatorPage() {
           {/* Main Area: Circuit Wire Grid */}
           <div className="flex-1 p-8 overflow-y-auto bg-[var(--color-app-base)] flex flex-col" data-lenis-prevent="true">
             
-            {/* Qubit Controls */}
-            <div className="flex justify-end gap-2 mb-6 items-center">
-              <label className="text-xs font-bold text-[var(--color-app-text-muted)] uppercase tracking-wider">Number of Qubits:</label>
-              <input
-                type="number"
-                min="1"
-                max="10"
-                value={numQubits}
-                onChange={handleQubitChange}
-                className="w-16 px-2 py-1 text-xs font-mono tabular-nums rounded-lg border border-[var(--color-app-border)] bg-[var(--color-app-surface)] text-center outline-none focus:border-[var(--color-app-primary)]"
-              />
+            {/* Qubit & Simulation Mode Controls (Ideal vs. Noisy Testing) */}
+            <div className="flex flex-wrap justify-between gap-4 mb-5 items-center">
+              <div className="flex items-center gap-2 rounded-xl border border-[var(--color-app-border)] bg-[var(--color-app-surface)] p-1">
+                {[
+                  { id: "ideal", label: "Ideal (Noiseless)" },
+                  { id: "noisy", label: "Noisy (Hardware Test)" },
+                  { id: "compare", label: "Ideal vs. Noisy" },
+                ].map((m) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => setSimMode(m.id)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                      simMode === m.id
+                        ? "bg-[var(--color-app-cta-bg)] text-[var(--color-app-cta-text)]"
+                        : "text-[var(--color-app-text-muted)] hover:text-[var(--color-app-text-main)]"
+                    }`}
+                  >
+                    {m.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex items-center gap-2">
+                <label className="text-xs font-bold text-[var(--color-app-text-muted)] uppercase tracking-wider">Number of Qubits:</label>
+                <input
+                  type="number"
+                  min="1"
+                  max="10"
+                  value={numQubits}
+                  onChange={handleQubitChange}
+                  className="w-16 px-2 py-1 text-xs font-mono tabular-nums rounded-lg border border-[var(--color-app-border)] bg-[var(--color-app-surface)] text-center outline-none focus:border-[var(--color-app-primary)]"
+                />
+              </div>
             </div>
+
+            {/* Dedicated Noise Model Configurator (shown in Noisy / Compare modes) */}
+            {simMode !== "ideal" && (
+              <div className="mb-6 rounded-2xl border border-[var(--color-app-border)] bg-[var(--color-app-surface)] p-5 animate-fade-in">
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+                  <div>
+                    <div className="text-xs font-mono font-bold uppercase tracking-wider text-[var(--color-app-primary)]">
+                      Hardware Noise Model
+                    </div>
+                    <p className="text-xs text-[var(--color-app-text-muted)] mt-0.5">
+                      {noiseParams.description || "Configure depolarizing, thermal relaxation (T1/T2), and readout error channels."}
+                    </p>
+                  </div>
+                  <select
+                    value={noisePresetId}
+                    onChange={(e) => handleNoisePresetChange(e.target.value)}
+                    className="px-3 py-1.5 text-xs font-semibold rounded-lg border border-[var(--color-app-border)] bg-[var(--color-app-input-bg)] text-[var(--color-app-text-main)] outline-none focus:border-[var(--color-app-primary)] cursor-pointer"
+                  >
+                    {NOISE_PRESETS.map((p) => (
+                      <option key={p.id} value={p.id}>{p.label}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                  <div>
+                    <div className="flex justify-between text-[11px] font-mono mb-1">
+                      <span className="text-[var(--color-app-text-muted)]">1Q Gate Error (p1)</span>
+                      <span className="tabular-nums font-semibold">{(noiseParams.p1 * 100).toFixed(2)}%</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="0"
+                      max="0.05"
+                      step="0.0005"
+                      value={noiseParams.p1}
+                      onChange={(e) => updateNoiseParam("p1", parseFloat(e.target.value))}
+                      className="bloch-slider w-full"
+                    />
+                  </div>
+
+                  <div>
+                    <div className="flex justify-between text-[11px] font-mono mb-1">
+                      <span className="text-[var(--color-app-text-muted)]">2Q Gate Error (p2)</span>
+                      <span className="tabular-nums font-semibold">{(noiseParams.p2 * 100).toFixed(2)}%</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="0"
+                      max="0.1"
+                      step="0.001"
+                      value={noiseParams.p2}
+                      onChange={(e) => updateNoiseParam("p2", parseFloat(e.target.value))}
+                      className="bloch-slider w-full"
+                    />
+                  </div>
+
+                  <div>
+                    <div className="flex justify-between text-[11px] font-mono mb-1">
+                      <span className="text-[var(--color-app-text-muted)]">Readout Error</span>
+                      <span className="tabular-nums font-semibold">{(noiseParams.readoutError * 100).toFixed(2)}%</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="0"
+                      max="0.1"
+                      step="0.002"
+                      value={noiseParams.readoutError}
+                      onChange={(e) => updateNoiseParam("readoutError", parseFloat(e.target.value))}
+                      className="bloch-slider w-full"
+                    />
+                  </div>
+
+                  <div>
+                    <div className="flex justify-between text-[11px] font-mono mb-1">
+                      <span className="text-[var(--color-app-text-muted)]">T1 Relaxation</span>
+                      <span className="tabular-nums font-semibold">{noiseParams.t1Us} µs</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="10"
+                      max="500"
+                      step="10"
+                      value={Math.min(500, noiseParams.t1Us || 100)}
+                      onChange={(e) => updateNoiseParam("t1Us", parseInt(e.target.value, 10))}
+                      className="bloch-slider w-full"
+                    />
+                  </div>
+
+                  <div>
+                    <div className="flex justify-between text-[11px] font-mono mb-1">
+                      <span className="text-[var(--color-app-text-muted)]">T2 Dephasing</span>
+                      <span className="tabular-nums font-semibold">{noiseParams.t2Us} µs</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="10"
+                      max="500"
+                      step="10"
+                      value={Math.min(500, noiseParams.t2Us || 80)}
+                      onChange={(e) => updateNoiseParam("t2Us", parseInt(e.target.value, 10))}
+                      className="bloch-slider w-full"
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
 
             {/* Wires */}
             <div className="bg-[var(--color-app-card-bg)] p-6 rounded-2xl flex flex-col gap-4 border border-[var(--color-app-border)]">
@@ -553,6 +783,15 @@ export default function CircuitSimulatorPage() {
                   })}
                 </div>
               </div>
+            )}
+
+            {/* Ideal vs. Noisy Comparison Results */}
+            {noiseComparison && (
+              <NoiseComparisonPanel
+                comparison={noiseComparison}
+                simMode={simMode}
+                noisePresetLabel={noiseParams.label}
+              />
             )}
 
             {/* Simulation Results */}
