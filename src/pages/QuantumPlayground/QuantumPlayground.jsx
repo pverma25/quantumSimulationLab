@@ -31,14 +31,14 @@ export default function QuantumPlayground() {
           style={{
             textAlign: "center",
             padding: "3rem",
-            borderRadius: "1.5rem",
+            borderRadius: "1rem",
             border: "1px solid var(--color-app-border)",
-            background: "var(--color-app-glass)",
+            background: "var(--color-app-card-bg)",
             maxWidth: 500,
           }}
         >
           <div style={{ fontSize: "3rem", marginBottom: "1rem" }}>🔒</div>
-          <h2 style={{ fontSize: "1.5rem", fontWeight: 800, color: "var(--color-app-text-main)", marginBottom: "0.75rem" }}>
+          <h2 style={{ fontFamily: "var(--font-serif)", letterSpacing: "-0.02em", fontSize: "1.5rem", fontWeight: 700, color: "var(--color-app-text-main)", marginBottom: "0.75rem" }}>
             Login Required
           </h2>
           <p style={{ fontSize: "0.9rem", color: "var(--color-app-text-muted)", marginBottom: "1.5rem", lineHeight: 1.6 }}>
@@ -49,9 +49,9 @@ export default function QuantumPlayground() {
             style={{
               display: "inline-block",
               padding: "0.75rem 2rem",
-              borderRadius: "0.75rem",
-              background: "linear-gradient(135deg, var(--color-app-primary), var(--color-app-primary-hover))",
-              color: "white",
+              borderRadius: "0 0.5rem 0 0.5rem",
+              background: "var(--color-app-cta-bg)",
+              color: "var(--color-app-cta-text)",
               fontWeight: 700,
               fontSize: "0.85rem",
               textDecoration: "none",
@@ -88,7 +88,7 @@ export default function QuantumPlayground() {
               🎮 Quantum Playground
             </span>
           </div>
-          <h1 style={{ fontSize: "2rem", fontWeight: 800, color: "var(--color-app-text-main)", marginBottom: "0.5rem" }}>
+          <h1 style={{ fontFamily: "var(--font-serif)", letterSpacing: "-0.02em", fontSize: "2rem", fontWeight: 700, color: "var(--color-app-text-main)", marginBottom: "0.5rem" }}>
             Welcome, {user?.name || user?.username}!
           </h1>
           <p style={{ fontSize: "0.9rem", color: "var(--color-app-text-muted)" }}>
@@ -104,7 +104,7 @@ export default function QuantumPlayground() {
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.08, duration: 0.5 }}
-              whileHover={item.status === "Available" ? { y: -6, boxShadow: "0 15px 35px rgba(0,0,0,0.15)" } : {}}
+              whileHover={item.status === "Available" ? { y: -2, borderColor: "var(--color-app-card-hover-border)" } : {}}
               onClick={() => {
                 if (item.status === "Available" && item.path) {
                   window.location.href = item.path;
@@ -127,8 +127,9 @@ export default function QuantumPlayground() {
                     borderRadius: 999,
                     fontSize: "0.6rem",
                     fontWeight: 700,
-                    background: item.status === "Available" ? "rgba(16,185,129,0.1)" : "rgba(245,158,11,0.1)",
-                    color: item.status === "Available" ? "#10b981" : "#f59e0b",
+                    background: item.status === "Available" ? "rgba(22, 163, 74, 0.1)" : "rgba(217, 119, 6, 0.1)",
+                    color: item.status === "Available" ? "var(--color-app-success)" : "var(--color-app-warning)",
+                    border: item.status === "Available" ? "1px solid rgba(22, 163, 74, 0.25)" : "1px solid rgba(217, 119, 6, 0.25)",
                   }}>
                     {item.status}
                   </span>

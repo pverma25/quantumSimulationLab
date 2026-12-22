@@ -145,27 +145,27 @@ export default function RichTextEditor({ value, onChange, placeholder }) {
   };
 
   return (
-    <div className="bg-[var(--color-app-base)] text-black rounded overflow-hidden border border-[var(--color-app-border)] relative z-0 flex flex-col">
-      <div className="flex justify-between items-center bg-gray-100 p-2 border-b border-[var(--color-app-border)] text-sm">
+    <div className="bg-[var(--color-app-base)] text-[var(--color-app-text-main)] rounded-lg overflow-hidden border border-[var(--color-app-border)] relative z-0 flex flex-col">
+      <div className="flex justify-between items-center bg-[var(--color-app-surface)] p-2 border-b border-[var(--color-app-border)] text-sm">
         <div className="flex gap-2">
           <button 
             type="button"
             onClick={() => handleModeToggle('visual')}
-            className={`px-3 py-1 rounded transition-colors ${mode === 'visual' ? 'bg-blue-500 text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}
+            className={`px-3 py-1 rounded transition-colors ${mode === 'visual' ? 'bg-[var(--color-app-cta-bg)] text-[var(--color-app-cta-text)] font-medium' : 'bg-[var(--color-app-surface-hover)] text-[var(--color-app-text-muted)] hover:bg-[var(--color-app-surface-alt)] hover:text-[var(--color-app-text-main)]'}`}
           >
             Visual
           </button>
           <button 
             type="button"
             onClick={() => handleModeToggle('markdown')}
-            className={`px-3 py-1 rounded transition-colors ${mode === 'markdown' ? 'bg-blue-500 text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}
+            className={`px-3 py-1 rounded transition-colors ${mode === 'markdown' ? 'bg-[var(--color-app-cta-bg)] text-[var(--color-app-cta-text)] font-medium' : 'bg-[var(--color-app-surface-hover)] text-[var(--color-app-text-muted)] hover:bg-[var(--color-app-surface-alt)] hover:text-[var(--color-app-text-main)]'}`}
           >
             Markdown
           </button>
           <button 
             type="button"
             onClick={() => handleModeToggle('preview')}
-            className={`px-3 py-1 rounded transition-colors ${mode === 'preview' ? 'bg-purple-500 text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}
+            className={`px-3 py-1 rounded transition-colors ${mode === 'preview' ? 'bg-[var(--color-app-primary)] text-white font-medium' : 'bg-[var(--color-app-surface-hover)] text-[var(--color-app-text-muted)] hover:bg-[var(--color-app-surface-alt)] hover:text-[var(--color-app-text-main)]'}`}
           >
             Live Preview
           </button>
@@ -181,7 +181,7 @@ export default function RichTextEditor({ value, onChange, placeholder }) {
           <button 
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="px-3 py-1 bg-gray-200 text-gray-700 hover:bg-gray-300 rounded transition-colors flex items-center gap-1"
+            className="px-3 py-1 bg-[var(--color-app-surface-hover)] text-[var(--color-app-text-main)] hover:bg-[var(--color-app-surface-alt)] border border-[var(--color-app-border)] rounded transition-colors flex items-center gap-1"
             title="Upload a .md file"
           >
             <span>Upload .md</span>
@@ -206,7 +206,7 @@ export default function RichTextEditor({ value, onChange, placeholder }) {
           value={markdownText}
           onChange={handleMarkdownChange}
           placeholder="Write or paste Markdown here..."
-          className="w-full min-h-[400px] p-4 font-mono text-sm bg-[#0D1117] text-gray-100 focus:outline-none resize-y border-none"
+          className="w-full min-h-[400px] p-4 font-mono text-sm bg-[#141210] text-[#F5F4F0] focus:outline-none resize-y border-none"
           spellCheck="false"
         />
       )}
@@ -258,21 +258,21 @@ export default function RichTextEditor({ value, onChange, placeholder }) {
           line-height: 1.7;
         }
         .ql-editor a {
-          color: #60a5fa; /* blue-400 */
+          color: var(--color-app-primary);
           text-decoration: underline;
         }
         .ql-editor img {
           border-radius: 0.75rem;
-          box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+          border: 1px solid var(--color-app-border);
           margin: 1.5rem 0;
           max-width: 100%;
         }
         .ql-editor pre.ql-syntax {
-          background-color: #0D1117;
-          color: #C9D1D9;
+          background-color: #141210;
+          color: #F5F4F0;
           border-radius: 0.5rem;
           padding: 1rem;
-          border: 1px solid var(--color-app-border);
+          border: 1px solid #292524;
         }
         .ql-editor iframe.ql-video {
           width: 100%;

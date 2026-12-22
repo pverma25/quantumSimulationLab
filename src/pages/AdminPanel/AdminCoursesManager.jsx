@@ -102,11 +102,13 @@ export default function AdminCoursesManager() {
   }
 
   return (
-    <div className="p-8">
-      <h1 className="text-3xl font-extrabold mb-8 text-[var(--color-app-text-main)]">Manage Courses & Lectures</h1>
+    <div className="p-8 max-w-6xl mx-auto">
+      <div className="mb-8 pb-6 border-b border-[var(--color-app-border)]">
+        <h1 className="font-serif text-3xl font-semibold tracking-tight text-[var(--color-app-text-main)]">Manage Courses & Lectures</h1>
+      </div>
 
-      <div className="app-glass p-8 rounded-xl border border-[var(--color-app-border)] mb-12 shadow-lg">
-        <h2 className="text-xl font-bold mb-6 text-[var(--color-app-primary)]">
+      <div className="bg-[var(--color-app-surface)] p-6 sm:p-8 rounded-xl border border-[var(--color-app-border)] mb-12">
+        <h2 className="text-lg font-bold mb-6 text-[var(--color-app-primary)]">
           {editingId ? "Edit Course" : "Create New Course"}
         </h2>
         <form onSubmit={handleSubmit} className="space-y-6">
@@ -117,7 +119,7 @@ export default function AdminCoursesManager() {
                 type="text"
                 value={formData.title}
                 onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                className="w-full rounded-lg px-4 py-3 bg-[var(--color-app-base)] border border-[var(--color-app-border)] text-sm text-[var(--color-app-text-main)] outline-none"
+                className="w-full rounded-lg px-4 py-3 bg-[var(--color-app-input-bg)] border border-[var(--color-app-input-border)] text-sm text-[var(--color-app-text-main)] outline-none focus:border-[var(--color-app-primary)] transition-colors duration-200"
                 required
               />
             </div>
@@ -127,7 +129,7 @@ export default function AdminCoursesManager() {
                 type="text"
                 value={formData.instructor}
                 onChange={(e) => setFormData({ ...formData, instructor: e.target.value })}
-                className="w-full rounded-lg px-4 py-3 bg-[var(--color-app-base)] border border-[var(--color-app-border)] text-sm text-[var(--color-app-text-main)] outline-none"
+                className="w-full rounded-lg px-4 py-3 bg-[var(--color-app-input-bg)] border border-[var(--color-app-input-border)] text-sm text-[var(--color-app-text-main)] outline-none focus:border-[var(--color-app-primary)] transition-colors duration-200"
                 required
               />
             </div>
@@ -136,7 +138,7 @@ export default function AdminCoursesManager() {
               <textarea
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                className="w-full rounded-lg px-4 py-3 bg-[var(--color-app-base)] border border-[var(--color-app-border)] text-sm text-[var(--color-app-text-main)] outline-none h-24"
+                className="w-full rounded-lg px-4 py-3 bg-[var(--color-app-input-bg)] border border-[var(--color-app-input-border)] text-sm text-[var(--color-app-text-main)] outline-none focus:border-[var(--color-app-primary)] h-24 transition-colors duration-200"
                 required
               />
             </div>
@@ -146,13 +148,13 @@ export default function AdminCoursesManager() {
                 type="text"
                 value={formData.thumbnail}
                 onChange={(e) => setFormData({ ...formData, thumbnail: e.target.value })}
-                className="w-full rounded-lg px-4 py-3 bg-[var(--color-app-base)] border border-[var(--color-app-border)] text-sm text-[var(--color-app-text-main)] outline-none"
+                className="w-full rounded-lg px-4 py-3 bg-[var(--color-app-input-bg)] border border-[var(--color-app-input-border)] text-sm text-[var(--color-app-text-main)] outline-none focus:border-[var(--color-app-primary)] transition-colors duration-200"
               />
             </div>
           </div>
 
           <div className="border-t border-[var(--color-app-border)] pt-6 mt-6">
-            <h3 className="text-lg font-bold mb-4 text-[var(--color-app-text-main)]">Lectures ({formData.lectures.length})</h3>
+            <h3 className="text-base font-bold mb-4 text-[var(--color-app-text-main)] tabular-nums">Lectures ({formData.lectures.length})</h3>
             
             {/* Existing Lectures List */}
             {formData.lectures.length > 0 && (
@@ -161,9 +163,9 @@ export default function AdminCoursesManager() {
                   <li key={idx} className="flex justify-between items-center p-3 rounded-lg bg-[var(--color-app-base)] border border-[var(--color-app-border)]">
                     <div>
                       <span className="font-semibold text-sm text-[var(--color-app-text-main)]">{lec.title}</span>
-                      <span className="text-xs text-[var(--color-app-text-muted)] ml-2">({lec.duration || "N/A"}) - {lec.videoUrl}</span>
+                      <span className="text-xs font-mono tabular-nums text-[var(--color-app-text-muted)] ml-2">({lec.duration || "N/A"}) - {lec.videoUrl}</span>
                     </div>
-                    <button type="button" onClick={() => handleRemoveLecture(idx)} className="text-red-500 hover:text-red-400 text-sm font-semibold transition-colors">
+                    <button type="button" onClick={() => handleRemoveLecture(idx)} className="text-xs font-semibold text-[var(--color-app-error)] hover:opacity-80 transition-opacity duration-200">
                       Remove
                     </button>
                   </li>
@@ -172,53 +174,53 @@ export default function AdminCoursesManager() {
             )}
 
             {/* Add New Lecture */}
-            <div className="flex flex-col md:flex-row gap-4 items-end bg-[var(--color-app-surface)] p-4 rounded-xl border border-[var(--color-app-border)]">
-              <div className="flex-1">
+            <div className="flex flex-col md:flex-row gap-4 items-end bg-[var(--color-app-base)] p-4 rounded-xl border border-[var(--color-app-border)]">
+              <div className="flex-1 w-full">
                 <label className="block text-xs font-semibold mb-1 text-[var(--color-app-text-muted)]">Lecture Title</label>
                 <input
                   type="text"
                   value={newLecture.title}
                   onChange={e => setNewLecture({...newLecture, title: e.target.value})}
-                  className="w-full rounded-md px-3 py-2 bg-[var(--color-app-base)] border border-[var(--color-app-border)] text-sm text-[var(--color-app-text-main)] outline-none"
+                  className="w-full rounded-md px-3 py-2 bg-[var(--color-app-input-bg)] border border-[var(--color-app-input-border)] text-sm text-[var(--color-app-text-main)] outline-none focus:border-[var(--color-app-primary)] transition-colors duration-200"
                   placeholder="e.g. Introduction to Qubits"
                 />
               </div>
-              <div className="flex-1">
+              <div className="flex-1 w-full">
                 <label className="block text-xs font-semibold mb-1 text-[var(--color-app-text-muted)]">Video URL (YouTube/MP4)</label>
                 <input
                   type="text"
                   value={newLecture.videoUrl}
                   onChange={e => setNewLecture({...newLecture, videoUrl: e.target.value})}
-                  className="w-full rounded-md px-3 py-2 bg-[var(--color-app-base)] border border-[var(--color-app-border)] text-sm text-[var(--color-app-text-main)] outline-none"
+                  className="w-full rounded-md px-3 py-2 bg-[var(--color-app-input-bg)] border border-[var(--color-app-input-border)] text-sm text-[var(--color-app-text-main)] outline-none focus:border-[var(--color-app-primary)] transition-colors duration-200"
                   placeholder="https://youtube.com/..."
                 />
               </div>
-              <div className="w-24">
+              <div className="w-full md:w-28">
                 <label className="block text-xs font-semibold mb-1 text-[var(--color-app-text-muted)]">Duration</label>
                 <input
                   type="text"
                   value={newLecture.duration}
                   onChange={e => setNewLecture({...newLecture, duration: e.target.value})}
-                  className="w-full rounded-md px-3 py-2 bg-[var(--color-app-base)] border border-[var(--color-app-border)] text-sm text-[var(--color-app-text-main)] outline-none"
+                  className="w-full rounded-md px-3 py-2 bg-[var(--color-app-input-bg)] border border-[var(--color-app-input-border)] text-sm font-mono tabular-nums text-[var(--color-app-text-main)] outline-none focus:border-[var(--color-app-primary)] transition-colors duration-200"
                   placeholder="12:30"
                 />
               </div>
               <button 
                 type="button" 
                 onClick={handleAddLecture}
-                className="px-4 py-2 bg-[var(--color-app-primary)] text-white font-semibold rounded-md text-sm hover:bg-opacity-90 transition-all"
+                className="px-4 py-2 bg-[var(--color-app-primary)] text-white font-semibold rounded-md text-sm hover:bg-[var(--color-app-primary-hover)] transition-colors duration-200"
               >
                 Add
               </button>
             </div>
           </div>
 
-          <div className="flex gap-4 pt-4">
-            <button type="submit" className="px-6 py-3 bg-[var(--color-app-primary)] text-white rounded-lg font-bold hover:shadow-lg hover:bg-opacity-90 transition-all">
+          <div className="flex gap-3 pt-4 border-t border-[var(--color-app-border)]">
+            <button type="submit" className="px-6 py-2.5 bg-[var(--color-app-cta-bg)] text-[var(--color-app-cta-text)] hover:bg-[var(--color-app-cta-hover)] rounded-lg text-sm font-semibold transition-colors duration-200">
               {editingId ? "Update Course" : "Create Course"}
             </button>
             {editingId && (
-              <button type="button" onClick={handleCancel} className="px-6 py-3 border border-[var(--color-app-border)] text-[var(--color-app-text-main)] rounded-lg font-bold hover:bg-[var(--color-app-surface)] transition-all">
+              <button type="button" onClick={handleCancel} className="px-6 py-2.5 border border-[var(--color-app-border)] text-[var(--color-app-text-main)] rounded-lg text-sm font-medium hover:bg-[var(--color-app-surface-hover)] transition-colors duration-200">
                 Cancel
               </button>
             )}
@@ -227,26 +229,26 @@ export default function AdminCoursesManager() {
       </div>
 
       {loading ? (
-        <div className="text-[var(--color-app-text-muted)] animate-pulse">Loading courses...</div>
+        <div className="text-[var(--color-app-text-muted)]">Loading courses...</div>
       ) : courses.length === 0 ? (
         <div className="text-[var(--color-app-text-muted)]">No courses found. Create one above.</div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {courses.map(course => (
-            <div key={course._id} className="app-glass p-6 rounded-xl border border-[var(--color-app-border)] hover:border-[var(--color-app-primary)] transition-all">
+            <div key={course._id} className="bg-[var(--color-app-surface)] p-6 rounded-xl border border-[var(--color-app-border)] hover:border-[var(--color-app-card-hover-border)] transition-colors duration-200">
               {course.thumbnail && (
-                <img src={course.thumbnail} alt={course.title} className="w-full h-32 object-cover rounded-md mb-4" />
+                <img src={course.thumbnail} alt={course.title} className="w-full h-32 object-cover rounded-md mb-4 border border-[var(--color-app-border)]" />
               )}
-              <h3 className="font-bold text-lg text-[var(--color-app-text-main)] mb-2">{course.title}</h3>
-              <p className="text-sm text-[var(--color-app-text-muted)] mb-4 line-clamp-2">{course.description}</p>
-              <div className="text-xs font-semibold text-[var(--color-app-primary)] mb-4">
+              <h3 className="font-bold text-base text-[var(--color-app-text-main)] mb-2">{course.title}</h3>
+              <p className="text-sm text-[var(--color-app-text-muted)] mb-4 line-clamp-2 leading-relaxed">{course.description}</p>
+              <div className="text-xs font-semibold tabular-nums text-[var(--color-app-primary)] mb-4">
                 {course.lectures?.length || 0} Lectures
               </div>
-              <div className="flex gap-3">
-                <button onClick={() => handleEdit(course)} className="px-4 py-2 bg-blue-500/10 text-blue-500 rounded-lg text-sm font-semibold hover:bg-blue-500/20 transition-colors">
+              <div className="flex gap-2 pt-3 border-t border-[var(--color-app-border-light)]">
+                <button onClick={() => handleEdit(course)} className="px-3 py-1.5 border border-[var(--color-app-border)] text-[var(--color-app-text-main)] hover:border-[var(--color-app-primary)] hover:text-[var(--color-app-primary)] rounded-lg text-xs font-semibold transition-colors duration-200">
                   Edit
                 </button>
-                <button onClick={() => handleDelete(course._id)} className="px-4 py-2 bg-red-500/10 text-red-500 rounded-lg text-sm font-semibold hover:bg-red-500/20 transition-colors">
+                <button onClick={() => handleDelete(course._id)} className="px-3 py-1.5 border border-[var(--color-app-border)] text-[var(--color-app-error)] hover:border-[var(--color-app-error)] rounded-lg text-xs font-semibold transition-colors duration-200">
                   Delete
                 </button>
               </div>

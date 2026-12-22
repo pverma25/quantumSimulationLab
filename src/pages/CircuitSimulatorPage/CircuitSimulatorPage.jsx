@@ -13,19 +13,19 @@ import { exportCircuitToQasm, importCircuitFromQasm } from "../../services/api";
 import StateProbabilityHeatmap from "../../components/StateProbabilityHeatmap/StateProbabilityHeatmap";
 
 const GATES = [
-  { type: "I", label: "I (Spacer)", short: "I", color: "bg-gray-500/20 text-gray-400 border-gray-500 border-dashed" },
-  { type: "H", label: "H", short: "H", color: "bg-blue-500/20 text-blue-400 border-blue-500" },
-  { type: "X", label: "X", short: "X", color: "bg-red-500/20 text-red-400 border-red-500" },
-  { type: "Y", label: "Y", short: "Y", color: "bg-green-500/20 text-green-400 border-green-500" },
-  { type: "Z", label: "Z", short: "Z", color: "bg-purple-500/20 text-purple-400 border-purple-500" },
-  { type: "S", label: "S", short: "S", color: "bg-yellow-500/20 text-yellow-400 border-yellow-500" },
-  { type: "T", label: "T", short: "T", color: "bg-orange-500/20 text-orange-400 border-orange-500" },
-  { type: "SX", label: "√X", short: "√X", color: "bg-red-400/20 text-red-300 border-red-400" },
-  { type: "SDG", label: "S†", short: "S†", color: "bg-yellow-400/20 text-yellow-300 border-yellow-400" },
-  { type: "TDG", label: "T†", short: "T†", color: "bg-orange-400/20 text-orange-300 border-orange-400" },
-  { type: "CX", label: "CX", short: "CX", color: "bg-pink-500/20 text-pink-400 border-pink-500" },
-  { type: "SWAP", label: "SWAP", short: "SWAP", color: "bg-cyan-500/20 text-cyan-400 border-cyan-500" },
-  { type: "M", label: "Measure", short: "M", color: "bg-zinc-700/50 text-white border-zinc-500" },
+  { type: "I", label: "I (Spacer)", short: "I", color: "bg-[var(--color-app-surface-hover)] text-[var(--color-app-text-muted)] border-[var(--color-app-border)] border-dashed" },
+  { type: "H", label: "H", short: "H", color: "bg-[var(--color-app-primary)]/12 text-[var(--color-app-primary)] border-[var(--color-app-primary)]/50" },
+  { type: "X", label: "X", short: "X", color: "bg-[var(--color-app-error)]/12 text-[var(--color-app-error)] border-[var(--color-app-error)]/50" },
+  { type: "Y", label: "Y", short: "Y", color: "bg-[var(--color-app-success)]/12 text-[var(--color-app-success)] border-[var(--color-app-success)]/50" },
+  { type: "Z", label: "Z", short: "Z", color: "bg-[var(--color-app-accent)]/12 text-[var(--color-app-accent)] border-[var(--color-app-accent)]/50" },
+  { type: "S", label: "S", short: "S", color: "bg-[var(--color-app-warning)]/12 text-[var(--color-app-warning)] border-[var(--color-app-warning)]/50" },
+  { type: "T", label: "T", short: "T", color: "bg-[var(--color-app-primary)]/18 text-[var(--color-app-primary)] border-[var(--color-app-primary)]/60" },
+  { type: "SX", label: "√X", short: "√X", color: "bg-[var(--color-app-error)]/10 text-[var(--color-app-error)] border-[var(--color-app-error)]/40" },
+  { type: "SDG", label: "S†", short: "S†", color: "bg-[var(--color-app-warning)]/10 text-[var(--color-app-warning)] border-[var(--color-app-warning)]/40" },
+  { type: "TDG", label: "T†", short: "T†", color: "bg-[var(--color-app-accent)]/10 text-[var(--color-app-accent)] border-[var(--color-app-accent)]/40" },
+  { type: "CX", label: "CX", short: "CX", color: "bg-[var(--color-app-primary)]/15 text-[var(--color-app-primary)] border-[var(--color-app-primary)]/60" },
+  { type: "SWAP", label: "SWAP", short: "SWAP", color: "bg-[var(--color-app-accent)]/15 text-[var(--color-app-accent)] border-[var(--color-app-accent)]/60" },
+  { type: "M", label: "Measure", short: "M", color: "bg-[var(--color-app-surface-alt)] text-[var(--color-app-text-main)] border-[var(--color-app-card-hover-border)]" },
 ];
 
 const BACKENDS = [
@@ -197,7 +197,7 @@ function DraggableGate({ gate }) {
       style={style}
       {...listeners}
       {...attributes}
-      className={`h-12 w-12 flex items-center justify-center rounded-lg border-2 font-bold cursor-grab active:cursor-grabbing shadow-lg ${gate.color}`}
+      className={`h-12 w-12 flex items-center justify-center rounded-lg border font-mono font-bold cursor-grab active:cursor-grabbing ${gate.color}`}
     >
       {gate.label}
     </div>
@@ -211,7 +211,7 @@ function WireDroppable({ wireIndex, gates, onRemove, onUpdate, numQubits }) {
 
   return (
     <div className="flex items-center gap-4 w-full h-16 group relative">
-      <div className="font-mono text-xs font-bold text-[var(--color-app-text-muted)] w-12">
+      <div className="font-mono tabular-nums text-xs font-bold text-[var(--color-app-text-muted)] w-12">
         q[{wireIndex}]
       </div>
       
@@ -230,16 +230,16 @@ function WireDroppable({ wireIndex, gates, onRemove, onUpdate, numQubits }) {
           {gates.map((g, i) => (
             <div
               key={i}
-              className={`h-12 w-16 shrink-0 flex flex-col items-center justify-center rounded-lg border-2 hover:scale-105 transition-transform relative group/gate ${g.color}`}
+              className={`h-12 w-16 shrink-0 flex flex-col items-center justify-center rounded-lg border hover:scale-105 transition-transform relative group/gate ${g.color}`}
             >
               <div 
-                className="absolute top-0 right-0 -mt-2 -mr-2 bg-red-500 text-white rounded-full w-4 h-4 flex items-center justify-center text-[10px] opacity-0 group-hover/gate:opacity-100 cursor-pointer z-20"
+                className="absolute top-0 right-0 -mt-2 -mr-2 bg-[var(--color-app-error)] text-white rounded-full w-4 h-4 flex items-center justify-center text-[10px] opacity-0 group-hover/gate:opacity-100 cursor-pointer z-20"
                 onClick={(e) => { e.stopPropagation(); onRemove(wireIndex, i); }}
               >✕</div>
-              <span className="font-bold text-sm">{g.short || g.label}</span>
+              <span className="font-mono font-bold text-sm">{g.short || g.label}</span>
               {(g.type === "CX" || g.type === "SWAP") && (
                 <select 
-                  className="text-[10px] bg-black/40 mt-0.5 border border-pink-500/50 rounded px-1 outline-none text-pink-400 font-mono cursor-pointer"
+                  className="text-[10px] bg-[var(--color-app-surface)] mt-0.5 border border-[var(--color-app-border)] rounded px-1 outline-none text-[var(--color-app-primary)] font-mono tabular-nums cursor-pointer"
                   value={g.target !== undefined ? g.target : ((wireIndex + 1) % numQubits)}
                   onChange={(e) => onUpdate(wireIndex, i, { ...g, target: parseInt(e.target.value) })}
                 >
@@ -428,7 +428,7 @@ export default function CircuitSimulatorPage() {
       const fresh = {};
       for (let i = 0; i < n; i++) fresh[i] = [];
       gates.forEach((g) => {
-        const gateDef = GATES.find((gd) => gd.type === g.type) || { type: g.type, label: g.type, short: g.type, color: "bg-gray-500/20 text-gray-400 border-gray-500" };
+        const gateDef = GATES.find((gd) => gd.type === g.type) || { type: g.type, label: g.type, short: g.type, color: "bg-[var(--color-app-surface-hover)] text-[var(--color-app-text-muted)] border-[var(--color-app-border)]" };
         fresh[g.qubit].push({ ...gateDef, target: g.target });
       });
       setNumQubits(n);
@@ -445,8 +445,8 @@ export default function CircuitSimulatorPage() {
       {/* Header */}
       <div className="flex items-center justify-between bg-[var(--color-app-surface)] px-8 py-4 border-b border-[var(--color-app-border)]">
         <div>
-          <h1 className="text-sm font-bold flex items-center gap-3 text-[var(--color-app-text-main)]">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-[var(--color-app-accent)] to-[var(--color-app-accent-hover)]">
+          <h1 className="font-editorial text-lg font-bold flex items-center gap-3 text-[var(--color-app-text-main)]">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--color-app-primary)]">
               <svg className="h-4 w-4 text-[var(--color-app-base)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
               </svg>
@@ -512,12 +512,12 @@ export default function CircuitSimulatorPage() {
                 max="10"
                 value={numQubits}
                 onChange={handleQubitChange}
-                className="w-16 px-2 py-1 text-xs rounded-lg border border-[var(--color-app-border)] bg-[var(--color-app-surface)] text-center outline-none focus:border-[var(--color-app-primary)]"
+                className="w-16 px-2 py-1 text-xs font-mono tabular-nums rounded-lg border border-[var(--color-app-border)] bg-[var(--color-app-surface)] text-center outline-none focus:border-[var(--color-app-primary)]"
               />
             </div>
 
             {/* Wires */}
-            <div className="app-glass p-6 rounded-2xl flex flex-col gap-4 border border-[var(--color-app-border)] shadow-xl shadow-[var(--color-app-primary-glow)]/5">
+            <div className="bg-[var(--color-app-card-bg)] p-6 rounded-2xl flex flex-col gap-4 border border-[var(--color-app-border)]">
               {Array.from({ length: numQubits }).map((_, i) => (
                 <WireDroppable key={i} wireIndex={i} gates={circuit[i] || []} onRemove={removeGate} onUpdate={updateGate} numQubits={numQubits} />
               ))}
@@ -533,10 +533,10 @@ export default function CircuitSimulatorPage() {
                   {BACKENDS.map((b) => {
                     const r = compareResults[b.id];
                     return (
-                      <div key={b.id} className="app-glass rounded-xl p-4 border border-[var(--color-app-border)]">
+                      <div key={b.id} className="bg-[var(--color-app-card-bg)] rounded-xl p-4 border border-[var(--color-app-border)]">
                         <div className={`text-xs font-bold uppercase tracking-wider mb-3 ${b.color}`}>{b.label}</div>
                         {r?.errorText ? (
-                          <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 font-mono text-[10px] whitespace-pre-wrap max-h-40 overflow-y-auto">
+                          <div className="p-3 rounded-lg bg-[var(--color-app-error)]/10 border border-[var(--color-app-error)]/30 text-[var(--color-app-error)] font-mono text-[10px] whitespace-pre-wrap max-h-40 overflow-y-auto">
                             {r.errorText}
                           </div>
                         ) : r?.images && r.images.length > 1 ? (
@@ -573,18 +573,18 @@ export default function CircuitSimulatorPage() {
                 </h3>
                 
                 {simResult.errorText ? (
-                  <div className="p-4 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 font-mono text-xs whitespace-pre-wrap">
+                  <div className="p-4 rounded-lg bg-[var(--color-app-error)]/10 border border-[var(--color-app-error)]/30 text-[var(--color-app-error)] font-mono text-xs whitespace-pre-wrap">
                     {simResult.errorText}
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                     {simResult.images && simResult.images.length > 0 && (
-                      <div className="app-glass rounded-xl p-4 flex justify-center">
+                      <div className="bg-[var(--color-app-card-bg)] border border-[var(--color-app-border)] rounded-xl p-4 flex justify-center">
                         <img src={`data:image/png;base64,${simResult.images[0]}`} className="max-h-64 object-contain invert brightness-90 hue-rotate-180" alt="Circuit" />
                       </div>
                     )}
                     {simResult.images && simResult.images.length > 1 && (
-                      <div className="app-glass rounded-xl p-4 flex justify-center">
+                      <div className="bg-[var(--color-app-card-bg)] border border-[var(--color-app-border)] rounded-xl p-4 flex justify-center">
                         <img src={`data:image/png;base64,${simResult.images[1]}`} className="max-h-64 object-contain invert brightness-90 hue-rotate-180" alt="Histogram" />
                       </div>
                     )}
@@ -595,7 +595,7 @@ export default function CircuitSimulatorPage() {
                 {/* Code Output */}
                 {!simResult.errorText && outputPython && (
                   <div className="mt-8">
-                    <div className="rounded-none overflow-hidden bg-[#161616] border border-[#333333] shadow-inner relative mt-6 mb-6">
+                    <div className="app-console overflow-hidden relative mt-6 mb-6">
                       <button 
                         onClick={(e) => {
                           navigator.clipboard.writeText(outputPython);
@@ -624,7 +624,7 @@ export default function CircuitSimulatorPage() {
 
           <DragOverlay>
             {activeDragItem ? (
-              <div className={`h-12 w-12 flex items-center justify-center rounded-lg border-2 font-bold shadow-2xl scale-110 ${activeDragItem.color}`}>
+              <div className={`h-12 w-12 flex items-center justify-center rounded-lg border font-mono font-bold scale-105 bg-[var(--color-app-surface)] ${activeDragItem.color}`}>
                 {activeDragItem.label}
               </div>
             ) : null}
@@ -636,7 +636,7 @@ export default function CircuitSimulatorPage() {
       {qasmModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={() => setQasmModal(null)}>
           <div
-            className="w-full max-w-xl rounded-2xl p-6 app-glass border border-[var(--color-app-border)] shadow-2xl"
+            className="w-full max-w-xl rounded-2xl p-6 bg-[var(--color-app-card-bg)] border border-[var(--color-app-border)]"
             onClick={(e) => e.stopPropagation()}
           >
             <h3 className="text-sm font-bold uppercase tracking-wider mb-1" style={{ color: "var(--color-app-text-main)" }}>
@@ -652,11 +652,10 @@ export default function CircuitSimulatorPage() {
               onChange={(e) => setQasmModal({ ...qasmModal, text: e.target.value })}
               readOnly={qasmModal.mode === "export"}
               rows={10}
-              className="w-full rounded-lg p-3 font-mono text-xs outline-none resize-none"
-              style={{ background: "#161616", color: "#f4f4f4", border: "1px solid var(--color-app-border)" }}
+              className="w-full app-console p-3 font-mono tabular-nums text-xs outline-none resize-none"
               placeholder={`OPENQASM 2.0;\ninclude "qelib1.inc";\nqreg q[2];\ncreg c[2];\nh q[0];\ncx q[0],q[1];`}
             />
-            {qasmError && <p className="text-xs text-red-400 mt-2">{qasmError}</p>}
+            {qasmError && <p className="text-xs text-[var(--color-app-error)] mt-2">{qasmError}</p>}
             <div className="flex justify-end gap-2 mt-4">
               <Button variant="outline" onClick={() => setQasmModal(null)}>Close</Button>
               {qasmModal.mode === "export" ? (

@@ -24,7 +24,7 @@ export function ThemeProvider({ children }) {
     // Update meta theme-color for browser
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-      meta.setAttribute("content", isDark ? "#0a0e1a" : "#f8fafc");
+      meta.setAttribute("content", isDark ? "#0F0E0D" : "#FAF9F6");
     }
   }, [theme, isDark]);
 

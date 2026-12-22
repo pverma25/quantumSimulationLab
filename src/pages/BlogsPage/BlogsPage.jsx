@@ -48,7 +48,7 @@ export default function BlogsPage() {
 
   if (loading) {
     return (
-      <div style={{ minHeight: "100vh", background: "var(--color-app-base)", color: "white" }}>
+      <div style={{ minHeight: "100vh", background: "var(--color-app-base)", color: "var(--color-app-text-main)" }}>
         <Navbar />
         <div className="flex justify-center items-center h-[60vh]">Loading blogs...</div>
       </div>
@@ -66,8 +66,8 @@ export default function BlogsPage() {
           transition={{ duration: 0.5 }}
           style={{ textAlign: "center", marginBottom: "3rem" }}
         >
-          <h1 style={{ fontSize: "2.5rem", fontWeight: 800, marginBottom: "0.75rem" }}>
-            Quantum <span style={{ background: "linear-gradient(135deg, #3b82f6, #8b5cf6, #06b6d4)", backgroundClip: "text", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>Blogs</span>
+          <h1 style={{ fontFamily: "var(--font-serif)", fontSize: "2.75rem", fontWeight: 700, letterSpacing: "-0.02em", marginBottom: "0.75rem" }}>
+            Quantum <span style={{ color: "var(--color-app-primary)" }}>Blogs</span>
           </h1>
           <p style={{ color: "var(--color-app-text-muted)", fontSize: "0.95rem", maxWidth: 500, margin: "0 auto" }}>
             In-depth articles about quantum computing, algorithms, and the latest research
@@ -110,14 +110,15 @@ export default function BlogsPage() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.06, duration: 0.5 }}
-              whileHover={{ y: -6, boxShadow: "0 20px 40px rgba(0,0,0,0.15)" }}
+              whileHover={{ y: -2 }}
+              className="app-card-hover"
               style={{
                 padding: "2rem",
                 borderRadius: "1rem",
                 border: "1px solid var(--color-app-card-border)",
                 background: "var(--color-app-card-bg)",
                 cursor: "pointer",
-                transition: "all 0.3s",
+                transition: "border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease",
                 display: "flex",
                 flexDirection: "column",
               }}
@@ -131,8 +132,9 @@ export default function BlogsPage() {
                 fontWeight: 700,
                 textTransform: "uppercase",
                 letterSpacing: "0.1em",
-                background: "rgba(139,92,246,0.1)",
-                color: "var(--color-app-accent)",
+                background: "var(--color-app-primary-glow)",
+                color: "var(--color-app-primary)",
+                border: "1px solid var(--color-app-border)",
                 marginBottom: "0.75rem",
                 width: "fit-content",
               }}>
@@ -169,7 +171,7 @@ export default function BlogsPage() {
             >
               Previous
             </button>
-            <span style={{ fontSize: "0.9rem", color: "var(--color-app-text-muted)" }}>Page {page} of {totalPages}</span>
+            <span className="tabular-nums" style={{ fontSize: "0.9rem", color: "var(--color-app-text-muted)" }}>Page {page} of {totalPages}</span>
             <button 
               onClick={() => { setPage((p) => Math.min(totalPages, p + 1)); window.scrollTo(0, 0); }} 
               disabled={page === totalPages} 

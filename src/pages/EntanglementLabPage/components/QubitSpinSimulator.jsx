@@ -24,7 +24,7 @@ export default function QubitSpinSimulator() {
   };
 
   return (
-    <div className="app-glass border border-[var(--color-app-border)] p-6 rounded-2xl flex flex-col items-center shadow-lg relative overflow-hidden">
+    <div className="bg-[var(--color-app-card-bg)] border border-[var(--color-app-border)] p-6 rounded-2xl flex flex-col items-center relative overflow-hidden">
       <h3 className="text-sm font-bold uppercase tracking-[0.15em] text-[var(--color-app-primary)] mb-8 self-start w-full border-b border-[var(--color-app-border-light)] pb-2">
         Interactive Qubit Spin Simulator
       </h3>
@@ -43,17 +43,17 @@ export default function QubitSpinSimulator() {
             whileTap={{ scale: 0.95 }}
             className={cn(
               "w-16 h-16 sm:w-24 sm:h-24 rounded-full relative flex items-center justify-center cursor-pointer border-2 transition-colors duration-300",
-              spinA === "up" ? "border-blue-500 bg-blue-500/10 shadow-[0_0_30px_rgba(59,130,246,0.4)]" : "border-red-500 bg-red-500/10 shadow-[0_0_30px_rgba(239,68,68,0.4)]"
+              spinA === "up" ? "border-[var(--color-app-primary)] bg-[var(--color-app-primary)]/10" : "border-[var(--color-app-accent)] bg-[var(--color-app-accent)]/10"
             )}
           >
             <div className={cn(
-              "w-10 h-10 sm:w-16 sm:h-16 rounded-full blur-md transition-colors duration-300",
-              spinA === "up" ? "bg-blue-500/60" : "bg-red-500/60"
+              "w-10 h-10 sm:w-16 sm:h-16 rounded-full transition-colors duration-300",
+              spinA === "up" ? "bg-[var(--color-app-primary)]/20" : "bg-[var(--color-app-accent)]/20"
             )} />
             
             <motion.svg
-              width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
-              className="absolute z-10 drop-shadow-md sm:w-[32px] sm:h-[32px]"
+              width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--color-app-text-main)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+              className="absolute z-10 sm:w-[32px] sm:h-[32px]"
               animate={{ rotate: spinA === "up" ? 0 : 180 }}
               transition={{ type: "spring", stiffness: 300, damping: 20 }}
             >
@@ -64,7 +64,7 @@ export default function QubitSpinSimulator() {
           
           <div className="text-center">
             <div className="font-bold text-xs sm:text-sm text-[var(--color-app-text-main)]">Qubit A (Alice)</div>
-            <div className="text-[10px] sm:text-xs font-mono mt-1 text-[var(--color-app-text-muted)]">Spin {spinA === "up" ? "Up |0⟩" : "Down |1⟩"}</div>
+            <div className="text-[10px] sm:text-xs font-mono tabular-nums mt-1 text-[var(--color-app-text-muted)]">Spin {spinA === "up" ? "Up |0⟩" : "Down |1⟩"}</div>
           </div>
         </div>
 
@@ -85,17 +85,17 @@ export default function QubitSpinSimulator() {
             transition={{ duration: 0.3 }}
             className={cn(
               "w-16 h-16 sm:w-24 sm:h-24 rounded-full relative flex items-center justify-center border-2 transition-colors duration-300",
-              spinB === "up" ? "border-blue-500 bg-blue-500/10 shadow-[0_0_30px_rgba(59,130,246,0.4)]" : "border-red-500 bg-red-500/10 shadow-[0_0_30px_rgba(239,68,68,0.4)]"
+              spinB === "up" ? "border-[var(--color-app-primary)] bg-[var(--color-app-primary)]/10" : "border-[var(--color-app-accent)] bg-[var(--color-app-accent)]/10"
             )}
           >
             <div className={cn(
-              "w-10 h-10 sm:w-16 sm:h-16 rounded-full blur-md transition-colors duration-300",
-              spinB === "up" ? "bg-blue-500/60" : "bg-red-500/60"
+              "w-10 h-10 sm:w-16 sm:h-16 rounded-full transition-colors duration-300",
+              spinB === "up" ? "bg-[var(--color-app-primary)]/20" : "bg-[var(--color-app-accent)]/20"
             )} />
             
             <motion.svg
-              width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
-              className="absolute z-10 drop-shadow-md sm:w-[32px] sm:h-[32px]"
+              width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--color-app-text-main)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+              className="absolute z-10 sm:w-[32px] sm:h-[32px]"
               animate={{ rotate: spinB === "up" ? 0 : 180 }}
               transition={{ type: "spring", stiffness: 300, damping: 20 }}
             >
@@ -106,7 +106,7 @@ export default function QubitSpinSimulator() {
           
           <div className="text-center">
             <div className="font-bold text-xs sm:text-sm text-[var(--color-app-text-main)]">Qubit B (Bob)</div>
-            <div className="text-[10px] sm:text-xs font-mono mt-1 text-[var(--color-app-text-muted)]">Spin {spinB === "up" ? "Up |0⟩" : "Down |1⟩"}</div>
+            <div className="text-[10px] sm:text-xs font-mono tabular-nums mt-1 text-[var(--color-app-text-muted)]">Spin {spinB === "up" ? "Up |0⟩" : "Down |1⟩"}</div>
           </div>
         </div>
 

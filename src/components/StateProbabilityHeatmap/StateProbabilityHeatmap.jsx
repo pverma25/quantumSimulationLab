@@ -10,7 +10,7 @@ export default function StateProbabilityHeatmap({ probabilities }) {
   const max = Math.max(...entries.map(([, p]) => p));
 
   return (
-    <div className="app-glass rounded-xl p-4 border border-[var(--color-app-border)]">
+    <div className="app-glass bg-[var(--color-app-card-bg)] rounded-xl p-4 border border-[var(--color-app-card-border)]">
       <div className="text-xs font-bold uppercase tracking-wider mb-3" style={{ color: "var(--color-app-text-muted)" }}>
         Exact State Probabilities
       </div>
@@ -27,11 +27,11 @@ export default function StateProbabilityHeatmap({ probabilities }) {
                   className="h-full rounded-md transition-all duration-500 flex items-center justify-end pr-2"
                   style={{
                     width: `${Math.max(intensity * 100, 3)}%`,
-                    background: `hsl(${190 + intensity * 100}, 75%, ${45 + intensity * 10}%)`,
+                    background: intensity > 0.65 ? "#EA580C" : intensity > 0.3 ? "#D97706" : "#A8A29E",
                   }}
                 >
                   {intensity > 0.35 && (
-                    <span className="text-[10px] font-mono font-bold text-black/70">
+                    <span className="text-[10px] font-mono font-bold text-white">
                       {(prob * 100).toFixed(1)}%
                     </span>
                   )}

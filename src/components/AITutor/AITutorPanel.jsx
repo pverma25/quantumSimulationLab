@@ -107,10 +107,11 @@ export default function AITutorPanel() {
       {/* Floating Launcher */}
       <button
         onClick={toggleTutor}
-        className="fixed bottom-6 right-6 z-50 h-14 w-14 rounded-full shadow-2xl flex items-center justify-center transition-transform hover:scale-105 active:scale-95"
+        className="fixed bottom-6 right-6 z-50 h-14 w-14 rounded-full flex items-center justify-center transition-transform duration-200 hover:scale-105 active:scale-95"
         style={{
-          background: "linear-gradient(135deg, var(--color-app-primary), var(--color-app-accent))",
-          boxShadow: "0 8px 30px var(--color-app-primary-glow)",
+          background: "var(--color-app-primary)",
+          border: "1px solid var(--color-app-primary-hover)",
+          boxShadow: "0 6px 20px rgba(0, 0, 0, 0.22)",
         }}
         title="AI Tutor"
         aria-label="Open AI Tutor"
@@ -132,8 +133,8 @@ export default function AITutorPanel() {
           className="fixed bottom-24 right-6 z-50 w-[23rem] max-w-[calc(100vw-3rem)] h-[32rem] max-h-[calc(100vh-8rem)] flex flex-col rounded-2xl overflow-hidden animate-fade-in"
           style={{
             background: "var(--color-app-surface)",
-            border: "1px solid var(--color-app-border)",
-            boxShadow: "0 20px 60px rgba(0,0,0,0.35)",
+            border: "1px solid var(--color-app-card-border)",
+            boxShadow: "0 12px 32px rgba(0,0,0,0.22)",
           }}
         >
           {/* Header */}
@@ -144,7 +145,7 @@ export default function AITutorPanel() {
             <div className="flex items-center gap-2">
               <div
                 className="h-8 w-8 rounded-lg flex items-center justify-center"
-                style={{ background: "linear-gradient(135deg, var(--color-app-primary), var(--color-app-accent))" }}
+                style={{ background: "var(--color-app-primary)" }}
               >
                 <svg width="16" height="16" fill="none" stroke="#fff" strokeWidth="2" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
@@ -180,7 +181,7 @@ export default function AITutorPanel() {
               </div>
             )}
             {error && (
-              <div className="text-xs px-3 py-2 rounded-lg" style={{ background: "rgba(239,68,68,0.1)", color: "#ef4444", border: "1px solid rgba(239,68,68,0.3)" }}>
+              <div className="text-xs px-3 py-2 rounded-lg" style={{ background: "rgba(220,38,38,0.08)", color: "var(--color-app-error)", border: "1px solid rgba(220,38,38,0.25)" }}>
                 {error}
               </div>
             )}
@@ -220,10 +221,10 @@ export default function AITutorPanel() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask about qubits, gates, algorithms..."
-              className="flex-1 px-3 py-2 rounded-lg text-sm outline-none"
+              className="flex-1 px-3 py-2 rounded-lg text-sm outline-none transition-colors focus:border-[var(--color-app-primary)]"
               style={{
-                background: "var(--color-app-surface-hover)",
-                border: "1px solid var(--color-app-border)",
+                background: "var(--color-app-input-bg)",
+                border: "1px solid var(--color-app-input-border)",
                 color: "var(--color-app-text-main)",
               }}
             />

@@ -14,12 +14,12 @@ const PRESETS = [
 ];
 
 const GATES = [
-  { id: "X", label: "X (NOT)", color: "bg-red-500/20 text-red-400 hover:bg-red-500/30 border-red-500/30" },
-  { id: "Y", label: "Y", color: "bg-green-500/20 text-green-400 hover:bg-green-500/30 border-green-500/30" },
-  { id: "Z", label: "Z (Phase)", color: "bg-[var(--color-app-primary)]/20 text-[var(--color-app-primary)] hover:bg-[var(--color-app-primary)]/30 border-[var(--color-app-primary)]/30" },
-  { id: "H", label: "H (Hadamard)", color: "bg-[var(--color-app-accent)]/20 text-[var(--color-app-accent)] hover:bg-[var(--color-app-accent)]/30 border-[var(--color-app-accent)]/30" },
-  { id: "S", label: "S", color: "bg-purple-500/20 text-purple-400 hover:bg-purple-500/30 border-purple-500/30" },
-  { id: "T", label: "T", color: "bg-purple-500/20 text-purple-400 hover:bg-purple-500/30 border-purple-500/30" },
+  { id: "X", label: "X (NOT)", color: "bg-[var(--color-app-error)]/10 text-[var(--color-app-error)] hover:bg-[var(--color-app-error)]/20 border-[var(--color-app-error)]/30" },
+  { id: "Y", label: "Y", color: "bg-[var(--color-app-success)]/10 text-[var(--color-app-success)] hover:bg-[var(--color-app-success)]/20 border-[var(--color-app-success)]/30" },
+  { id: "Z", label: "Z (Phase)", color: "bg-[var(--color-app-primary)]/15 text-[var(--color-app-primary)] hover:bg-[var(--color-app-primary)]/25 border-[var(--color-app-primary)]/30" },
+  { id: "H", label: "H (Hadamard)", color: "bg-[var(--color-app-accent)]/15 text-[var(--color-app-accent)] hover:bg-[var(--color-app-accent)]/25 border-[var(--color-app-accent)]/30" },
+  { id: "S", label: "S", color: "bg-[#D97706]/15 text-[#D97706] hover:bg-[#D97706]/25 border-[#D97706]/30" },
+  { id: "T", label: "T", color: "bg-[var(--color-app-surface-hover)] text-[var(--color-app-text-main)] hover:bg-[var(--color-app-surface-alt)] border-[var(--color-app-border)]" },
 ];
 
 export default function BlochSphereViewer({ blochData }) {
@@ -116,7 +116,7 @@ export default function BlochSphereViewer({ blochData }) {
   }, [theta, phi]);
 
   return (
-    <div className="rounded-lg app-glass p-4">
+    <div className="rounded-lg app-glass bg-[var(--color-app-card-bg)] border border-[var(--color-app-card-border)] p-4">
       {/* Header */}
       <div className="mb-4 flex items-center justify-between border-b border-[var(--color-app-border)] pb-3">
         <h4 className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.15em] text-[var(--color-app-accent)]">

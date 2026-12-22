@@ -1,6 +1,6 @@
 export default function FormulaCard({ formula, timeComplexity, spaceComplexity }) {
   return (
-    <div className="rounded-lg app-glass p-4">
+    <div className="rounded-lg app-glass bg-[var(--color-app-card-bg)] border border-[var(--color-app-card-border)] p-4">
       {formula && (
         <div className="mb-3">
           <h4 className="text-xs font-bold uppercase tracking-[0.15em] text-[var(--color-app-accent)]">

@@ -18,7 +18,7 @@ export default function BlochImageViewer({ blochImage }) {
   return (
     <>
       <div 
-        className="app-glass rounded-xl p-4 overflow-hidden flex flex-col items-center justify-center cursor-pointer transition-transform hover:scale-[1.02] border-2 border-transparent hover:border-[var(--color-app-primary)]"
+        className="app-glass bg-[var(--color-app-card-bg)] rounded-xl p-4 overflow-hidden flex flex-col items-center justify-center cursor-pointer transition-colors duration-200 border border-[var(--color-app-card-border)] hover:border-[var(--color-app-card-hover-border)]"
         onClick={() => setIsModalOpen(true)}
         title="Click to open full-screen tuner"
       >
@@ -36,7 +36,7 @@ export default function BlochImageViewer({ blochImage }) {
 
       {isModalOpen && (
         <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/80 backdrop-blur-sm p-6">
-          <div className="bg-[var(--color-app-base)] border border-[var(--color-app-border)] rounded-xl shadow-2xl w-full max-w-5xl h-[85vh] flex flex-col overflow-hidden">
+          <div className="bg-[var(--color-app-base)] border border-[var(--color-app-card-border)] rounded-xl w-full max-w-5xl h-[85vh] flex flex-col overflow-hidden">
             
             {/* Modal Header */}
             <div className="flex items-center justify-between bg-[var(--color-app-surface)] px-6 py-4 border-b border-[var(--color-app-border)]">
@@ -45,7 +45,7 @@ export default function BlochImageViewer({ blochImage }) {
               </h2>
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="text-[var(--color-app-text-muted)] hover:text-white bg-[var(--color-app-surface-hover)] p-2 rounded-lg"
+                className="text-[var(--color-app-text-muted)] hover:text-[var(--color-app-text-main)] bg-[var(--color-app-surface-hover)] p-2 rounded-lg transition-colors"
               >
                 ✕ Close
               </button>
@@ -79,9 +79,9 @@ export default function BlochImageViewer({ blochImage }) {
               </div>
 
               {/* Right Side: Image */}
-              <div className="w-full lg:w-2/3 p-6 flex flex-col items-center justify-center bg-black/40">
+              <div className="w-full lg:w-2/3 p-6 flex flex-col items-center justify-center bg-[var(--color-app-base)]/60">
                 {isRunning ? (
-                  <div className="flex flex-col items-center gap-4 animate-pulse">
+                  <div className="flex flex-col items-center gap-4">
                     <div className="h-12 w-12 rounded-full border-4 border-[var(--color-app-primary)] border-t-transparent animate-spin" />
                     <p className="text-xs font-bold text-[var(--color-app-primary)] uppercase tracking-widest">
                       Simulating Circuit...
@@ -97,9 +97,9 @@ export default function BlochImageViewer({ blochImage }) {
                       <img
                         src={`data:image/png;base64,${currentImage}`}
                         alt="Qiskit Bloch Sphere Output"
-                        className="max-w-full max-h-full object-contain invert brightness-90 hue-rotate-180 drop-shadow-2xl transition-transform duration-200 group-hover:scale-[1.02]"
+                        className="max-w-full max-h-full object-contain invert brightness-90 hue-rotate-180 transition-transform duration-200 group-hover:scale-[1.02]"
                       />
-                      <p className="mt-4 text-xs text-[var(--color-app-text-muted)] group-hover:text-white transition-colors">
+                      <p className="mt-4 text-xs text-[var(--color-app-text-muted)] group-hover:text-[var(--color-app-text-main)] transition-colors">
                         Click image to expand
                       </p>
                     </div>

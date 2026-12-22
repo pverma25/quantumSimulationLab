@@ -6,7 +6,7 @@ export default function GraphViewer({ graphData }) {
 
   if (!graphData || typeof graphData !== "string") {
     return (
-      <div className="rounded-lg app-glass p-4">
+      <div className="rounded-lg app-glass bg-[var(--color-app-card-bg)] border border-[var(--color-app-card-border)] p-4">
         <h4 className="mb-4 text-xs font-bold uppercase tracking-[0.15em] text-[var(--color-app-accent)] flex items-center gap-1.5">
           <svg className="h-4 w-4 text-[var(--color-app-accent-hover)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
             <path strokeLinecap="round" strokeLinejoin="round" d="M9 19V6l-2 2M15 19V9l-2 2M21 19V4l-2 2M3 19h18" />
@@ -24,7 +24,7 @@ export default function GraphViewer({ graphData }) {
 
   return (
     <>
-      <div className="rounded-lg app-glass p-4">
+      <div className="rounded-lg app-glass bg-[var(--color-app-card-bg)] border border-[var(--color-app-card-border)] p-4">
         <h4 className="mb-4 text-xs font-bold uppercase tracking-[0.15em] text-[var(--color-app-accent)] flex items-center gap-1.5">
           <svg className="h-4 w-4 text-[var(--color-app-accent-hover)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
             <path strokeLinecap="round" strokeLinejoin="round" d="M9 19V6l-2 2M15 19V9l-2 2M21 19V4l-2 2M3 19h18" />
@@ -33,7 +33,7 @@ export default function GraphViewer({ graphData }) {
         </h4>
 
         <div
-          className="flex justify-center p-3 bg-white/95 rounded-lg cursor-zoom-in group"
+          className="flex justify-center p-3 bg-white border border-[var(--color-app-border)] rounded-lg cursor-zoom-in group"
           onClick={() => setShowFullView(true)}
           title="Click to view full size"
         >

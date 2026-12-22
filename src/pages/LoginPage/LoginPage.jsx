@@ -15,7 +15,7 @@ function getOS() {
   if (iosPlatforms.indexOf(platform) !== -1) return 'iOS';
   if (windowsPlatforms.indexOf(platform) !== -1) return 'Windows';
   if (/Android/.test(userAgent)) return 'Android';
-  if (!os && /Linux/.test(platform)) return 'Linux';
+  if (/Linux/.test(platform)) return 'Linux';
   return 'Unknown';
 }
 
@@ -79,10 +79,8 @@ export default function LoginPage({ defaultRegister = false }) {
     >
       {/* Background decorative elements */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 rounded-full blur-3xl" style={{ background: "var(--color-app-primary-glow)" }} />
-        <div className="absolute bottom-1/4 right-1/4 w-80 h-80 rounded-full blur-3xl" style={{ background: "rgba(139,92,246,0.05)" }} />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full" style={{ border: "1px solid var(--color-app-border)" }} />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] rounded-full" style={{ border: "1px solid var(--color-app-border)" }} />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full" style={{ border: "1px solid var(--color-app-border-light)" }} />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] rounded-full" style={{ border: "1px solid var(--color-app-border-light)" }} />
       </div>
 
       <motion.div
@@ -98,8 +96,10 @@ export default function LoginPage({ defaultRegister = false }) {
           transition={{ delay: 0.2, duration: 0.5 }}
           className="text-center mb-8"
         >
-          <img src="/logo.png" alt="Logo" className="h-20 w-20 mx-auto mb-4 drop-shadow-lg" />
-          <h1 className="text-2xl font-extrabold tracking-tight" style={{ color: "var(--color-app-text-main)" }}>
+          <div className="inline-flex items-center justify-center p-1.5 rounded-xl mb-4 bg-white" style={{ border: "1px solid var(--color-app-border)" }}>
+            <img src="/logo.png" alt="Logo" className="h-16 w-16 object-contain" />
+          </div>
+          <h1 className="font-editorial text-3xl font-bold tracking-tight" style={{ color: "var(--color-app-text-main)" }}>
             Quantum Simulation Lab
           </h1>
           <p className="text-sm mt-1" style={{ color: "var(--color-app-text-muted)" }}>
@@ -108,10 +108,9 @@ export default function LoginPage({ defaultRegister = false }) {
         </motion.div>
 
         {/* Card */}
-        <div className="rounded-2xl p-8 shadow-2xl" style={{
-          border: "1px solid var(--color-app-border)",
-          background: "var(--color-app-glass)",
-          backdropFilter: "blur(20px)",
+        <div className="rounded-2xl p-8" style={{
+          border: "1px solid var(--color-app-card-border)",
+          background: "var(--color-app-card-bg)",
         }}>
           <h2 className="text-lg font-bold mb-6 text-center" style={{ color: "var(--color-app-text-main)" }}>
             {isRegisterMode ? "Create Account" : "Sign In"}
@@ -324,21 +323,26 @@ export default function LoginPage({ defaultRegister = false }) {
               <motion.p
                 initial={{ opacity: 0, x: -10 }}
                 animate={{ opacity: 1, x: 0 }}
-                className="text-xs text-red-400 bg-red-400/10 px-3 py-2 rounded-lg"
+                className="text-xs px-3 py-2 rounded-lg"
+                style={{
+                  color: "var(--color-app-error)",
+                  background: "rgba(220, 38, 38, 0.08)",
+                  border: "1px solid rgba(220, 38, 38, 0.25)",
+                }}
               >
                 {error}
               </motion.p>
             )}
 
             <motion.button
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
+              whileHover={{ scale: 1.01 }}
+              whileTap={{ scale: 0.99 }}
               type="submit"
               disabled={loading}
-              className="w-full rounded-lg py-3 text-sm font-bold text-white shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full rounded-lg py-3 text-sm font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
               style={{
-                background: "linear-gradient(135deg, var(--color-app-primary), var(--color-app-primary-hover))",
-                boxShadow: "0 4px 15px var(--color-app-primary-glow)",
+                background: "var(--color-app-cta-bg)",
+                color: "var(--color-app-cta-text)",
               }}
             >
               {loading
@@ -352,9 +356,9 @@ export default function LoginPage({ defaultRegister = false }) {
           {!isRegisterMode && (
             <div className="mt-6 flex flex-col items-center gap-4">
               <div className="w-full flex items-center justify-center">
-                <div className="h-px bg-gray-600/30 flex-1"></div>
+                <div className="h-px flex-1" style={{ background: "var(--color-app-border)" }}></div>
                 <span className="px-3 text-xs uppercase" style={{ color: "var(--color-app-text-muted)" }}>or continue with</span>
-                <div className="h-px bg-gray-600/30 flex-1"></div>
+                <div className="h-px flex-1" style={{ background: "var(--color-app-border)" }}></div>
               </div>
               
               <GoogleLogin

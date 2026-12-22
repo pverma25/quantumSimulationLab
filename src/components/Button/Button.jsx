@@ -1,12 +1,12 @@
 const VARIANTS = {
   primary:
-    "bg-gradient-to-r from-[var(--color-app-primary)] to-[var(--color-app-primary-hover)] text-[var(--color-app-base)] font-bold hover:shadow-lg hover:shadow-[rgba(0,212,255,0.2)] border border-transparent",
+    "bg-[var(--color-app-cta-bg)] text-[var(--color-app-cta-text)] font-semibold hover:bg-[var(--color-app-cta-hover)] border border-[var(--color-app-border)]",
   secondary:
-    "bg-[var(--color-app-surface-hover)] text-[var(--color-app-text-main)] hover:bg-[var(--color-app-surface-alt)] border border-[var(--color-app-border-light)]",
+    "bg-[var(--color-app-surface)] text-[var(--color-app-text-main)] hover:bg-[var(--color-app-surface-hover)] border border-[var(--color-app-border)] hover:border-[var(--color-app-card-hover-border)]",
   danger:
-    "bg-red-600/20 text-red-400 hover:bg-red-600/30 border border-red-500/30",
+    "bg-[var(--color-app-error)]/10 text-[var(--color-app-error)] hover:bg-[var(--color-app-error)]/20 border border-[var(--color-app-error)]/30",
   gold:
-    "bg-gradient-to-r from-[var(--color-app-accent)] to-[var(--color-app-accent-hover)] text-[var(--color-app-base)] font-bold hover:shadow-lg hover:shadow-[rgba(199,169,78,0.2)] border border-transparent",
+    "bg-[var(--color-app-primary)] text-white font-semibold hover:bg-[var(--color-app-primary-hover)] border border-transparent",
 };
 
 const SIZES = {

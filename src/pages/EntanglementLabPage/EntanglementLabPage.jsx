@@ -128,8 +128,8 @@ export default function EntanglementLabPage() {
       {/* Top Header */}
       <div className="flex items-center justify-between bg-[var(--color-app-surface)] px-8 py-4 border-b border-[var(--color-app-border)]">
         <div>
-          <h1 className="text-sm font-bold flex items-center gap-3 text-[var(--color-app-text-main)]">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-[var(--color-app-primary)] to-[var(--color-app-primary-hover)]">
+          <h1 className="font-editorial text-lg font-bold flex items-center gap-3 text-[var(--color-app-text-main)]">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--color-app-primary)] text-[var(--color-app-base)]">
               <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
               </svg>
@@ -165,12 +165,12 @@ export default function EntanglementLabPage() {
                 onClick={() => handleSelectState(key)}
                 className={`text-left p-3 rounded-xl border transition-all ${
                   activeState === key
-                    ? "bg-[var(--color-app-primary)]/10 border-[var(--color-app-primary)] text-[var(--color-app-primary)] shadow-[0_0_15px_rgba(var(--color-app-primary-rgb),0.2)]"
-                    : "bg-[var(--color-app-base)] border-[var(--color-app-border)] text-[var(--color-app-text-light)] hover:border-[var(--color-app-border-light)]"
+                    ? "bg-[var(--color-app-primary)]/10 border-[var(--color-app-primary)] text-[var(--color-app-primary)]"
+                    : "bg-[var(--color-app-base)] border-[var(--color-app-border)] text-[var(--color-app-text-light)] hover:border-[var(--color-app-card-hover-border)]"
                 }`}
               >
                 <div className="font-bold text-sm">{data.name}</div>
-                <div className="font-mono text-xs mt-1 opacity-70">{data.formula}</div>
+                <div className="font-mono tabular-nums text-xs mt-1 opacity-70">{data.formula}</div>
               </button>
             ))}
           </div>
@@ -178,7 +178,7 @@ export default function EntanglementLabPage() {
           <h3 className="text-xs font-bold uppercase tracking-[0.15em] text-[var(--color-app-accent)] mb-4 border-b border-[var(--color-app-border)] pb-2">
             Circuit Diagram
           </h3>
-          <div className="app-glass p-4 rounded-xl font-mono text-xs space-y-2 border border-[var(--color-app-border)]">
+          <div className="bg-[var(--color-app-card-bg)] p-4 rounded-xl font-mono tabular-nums text-xs space-y-2 border border-[var(--color-app-border)]">
             <div className="flex items-center gap-2 text-[var(--color-app-text-light)]">
               <span className="font-bold w-6">q0:</span>
               <div className="flex-1 h-px bg-[var(--color-app-border-light)] relative">
@@ -194,10 +194,10 @@ export default function EntanglementLabPage() {
               <div className="flex-1 h-px bg-[var(--color-app-border-light)] relative">
                  <div className="absolute top-1/2 -translate-y-1/2 left-4 flex gap-2">
                     {BELL_STATES[activeState].circuit.map((c, i) => 
-                      c.includes("Q1") && !c.includes("CX") ? <span key={i} className="bg-red-500/20 border border-red-500 text-red-400 px-1 rounded">{c.split(" ")[0]}</span> : null
+                      c.includes("Q1") && !c.includes("CX") ? <span key={i} className="bg-[var(--color-app-error)]/12 border border-[var(--color-app-error)] text-[var(--color-app-error)] px-1 rounded">{c.split(" ")[0]}</span> : null
                     )}
                     {BELL_STATES[activeState].circuit.some(c => c.includes("CX")) && (
-                      <span className="bg-pink-500/20 border border-pink-500 text-pink-400 px-1 rounded ml-12">TARGET</span>
+                      <span className="bg-[var(--color-app-accent)]/12 border border-[var(--color-app-accent)] text-[var(--color-app-accent)] px-1 rounded ml-12">TARGET</span>
                     )}
                  </div>
               </div>
@@ -209,7 +209,7 @@ export default function EntanglementLabPage() {
         <div className="flex-1 p-8 overflow-y-auto flex flex-col gap-8 bg-[var(--color-app-base)]">
           
           {/* Probability Bar Chart */}
-          <div className="app-glass p-6 rounded-2xl border border-[var(--color-app-border)] shadow-xl relative">
+          <div className="bg-[var(--color-app-card-bg)] p-6 rounded-2xl border border-[var(--color-app-border)] relative">
             <div className="absolute top-4 right-6 text-xs text-[var(--color-app-text-muted)] font-mono">
               Theoretical Probabilities
             </div>
@@ -227,11 +227,11 @@ export default function EntanglementLabPage() {
               
               {currentProbabilities.map((prob, i) => (
                 <div key={i} className="flex flex-col items-center gap-3 w-1/4">
-                  <div className="text-xs font-mono text-[var(--color-app-accent)] font-bold">
+                  <div className="text-xs font-mono tabular-nums text-[var(--color-app-accent)] font-bold">
                     {prob.toFixed(1)}%
                   </div>
                   <motion.div
-                    className="w-full max-w-[60px] rounded-t-lg bg-gradient-to-t from-[var(--color-app-primary)] to-[var(--color-app-primary-hover)] relative overflow-hidden"
+                    className="w-full max-w-[60px] rounded-t-lg bg-[var(--color-app-primary)] relative overflow-hidden"
                     initial={{ height: 0 }}
                     animate={{ height: `${prob}%` }}
                     transition={{ type: "spring", stiffness: 100, damping: 20 }}
@@ -250,7 +250,7 @@ export default function EntanglementLabPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-4">
             
             {/* Qubit 0 Panel */}
-            <div className={`p-6 rounded-2xl border transition-colors ${measurement.q0 !== null ? 'bg-[var(--color-app-primary)]/10 border-[var(--color-app-primary)]' : 'app-glass border-[var(--color-app-border)]'}`}>
+            <div className={`p-6 rounded-2xl border transition-colors ${measurement.q0 !== null ? 'bg-[var(--color-app-primary)]/10 border-[var(--color-app-primary)]' : 'bg-[var(--color-app-card-bg)] border-[var(--color-app-border)]'}`}>
                <h4 className="text-sm font-bold mb-4 flex items-center gap-2">
                   <div className="w-3 h-3 rounded-full bg-[var(--color-app-primary)]"></div>
                   Qubit 0 (Alice)
@@ -259,7 +259,7 @@ export default function EntanglementLabPage() {
                {measurement.q0 === null ? (
                  <button
                    onClick={() => measureQubit(0)}
-                   className="w-full py-4 rounded-xl font-bold bg-white/5 hover:bg-[var(--color-app-primary)]/20 border border-white/10 hover:border-[var(--color-app-primary)] transition-all flex items-center justify-center gap-2"
+                   className="w-full py-4 rounded-xl font-bold bg-[var(--color-app-surface-hover)] hover:bg-[var(--color-app-primary)]/15 border border-[var(--color-app-border)] hover:border-[var(--color-app-primary)] transition-all flex items-center justify-center gap-2"
                  >
                    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
                    Measure Qubit 0
@@ -267,7 +267,7 @@ export default function EntanglementLabPage() {
                ) : (
                  <div className="flex flex-col items-center justify-center py-2">
                    <span className="text-xs uppercase tracking-widest text-[var(--color-app-text-muted)] mb-2">Measured State</span>
-                   <span className="text-6xl font-bold text-[var(--color-app-primary)] font-mono drop-shadow-[0_0_15px_rgba(var(--color-app-primary-rgb),0.5)]">
+                   <span className="text-6xl font-bold text-[var(--color-app-primary)] font-mono tabular-nums">
                      |{measurement.q0}⟩
                    </span>
                  </div>
@@ -275,16 +275,16 @@ export default function EntanglementLabPage() {
             </div>
 
             {/* Qubit 1 Panel */}
-            <div className={`p-6 rounded-2xl border transition-colors ${measurement.q1 !== null ? 'bg-pink-500/10 border-pink-500' : 'app-glass border-[var(--color-app-border)]'}`}>
+            <div className={`p-6 rounded-2xl border transition-colors ${measurement.q1 !== null ? 'bg-[var(--color-app-accent)]/10 border-[var(--color-app-accent)]' : 'bg-[var(--color-app-card-bg)] border-[var(--color-app-border)]'}`}>
                <h4 className="text-sm font-bold mb-4 flex items-center gap-2">
-                  <div className="w-3 h-3 rounded-full bg-pink-500"></div>
+                  <div className="w-3 h-3 rounded-full bg-[var(--color-app-accent)]"></div>
                   Qubit 1 (Bob)
                </h4>
                
                {measurement.q1 === null ? (
                  <button
                    onClick={() => measureQubit(1)}
-                   className="w-full py-4 rounded-xl font-bold bg-white/5 hover:bg-pink-500/20 border border-white/10 hover:border-pink-500 transition-all flex items-center justify-center gap-2"
+                   className="w-full py-4 rounded-xl font-bold bg-[var(--color-app-surface-hover)] hover:bg-[var(--color-app-accent)]/15 border border-[var(--color-app-border)] hover:border-[var(--color-app-accent)] transition-all flex items-center justify-center gap-2"
                  >
                    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
                    Measure Qubit 1
@@ -292,7 +292,7 @@ export default function EntanglementLabPage() {
                ) : (
                  <div className="flex flex-col items-center justify-center py-2">
                    <span className="text-xs uppercase tracking-widest text-[var(--color-app-text-muted)] mb-2">Measured State</span>
-                   <span className="text-6xl font-bold text-pink-400 font-mono drop-shadow-[0_0_15px_rgba(236,72,153,0.5)]">
+                   <span className="text-6xl font-bold text-[var(--color-app-accent)] font-mono tabular-nums">
                      |{measurement.q1}⟩
                    </span>
                  </div>

@@ -47,7 +47,7 @@ export default function ImageLightbox({ src, alt, onClose }) {
         src={src}
         alt={alt}
         onClick={(e) => e.stopPropagation()} 
-        className="max-h-[90vh] max-w-[95vw] rounded-xl shadow-2xl object-contain bg-white p-4"
+        className="max-h-[90vh] max-w-[95vw] rounded-xl border border-[var(--color-app-border)] object-contain bg-[var(--color-app-surface)] p-4"
       />
     </div>,
     document.body

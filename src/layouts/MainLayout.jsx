@@ -50,15 +50,19 @@ export default function MainLayout() {
 
         {/* Mobile Sidebar Toggle Button */}
         {isMobile && !isSidebarOpen && (
-          <button 
+          <button
             onClick={() => setIsSidebarOpen(true)}
-            className="fixed bottom-6 right-6 z-40 p-4 rounded-full text-white shadow-2xl transition-transform hover:scale-105 active:scale-95 flex items-center justify-center"
-            style={{ 
-              background: "linear-gradient(135deg, var(--color-app-primary), var(--color-app-primary-hover))",
-              boxShadow: "0 8px 30px var(--color-app-primary-glow)"
+            aria-label="Open navigation menu"
+            className="fixed bottom-6 right-6 z-40 p-3.5 transition-transform hover:-translate-y-0.5 active:scale-95 flex items-center justify-center"
+            style={{
+              background: "var(--color-app-cta-bg)",
+              color: "var(--color-app-cta-text)",
+              border: "1px solid var(--color-app-border)",
+              borderRadius: "0.6rem 0 0.6rem 0",
+              boxShadow: "0 2px 8px rgba(0, 0, 0, 0.16)"
             }}
           >
-            <svg width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+            <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2">
               <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
             </svg>
           </button>

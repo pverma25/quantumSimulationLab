@@ -12,8 +12,8 @@ export default function ThemeToggle({ className = "" }) {
     <motion.button
       onClick={toggleTheme}
       className={`theme-toggle-btn ${className}`}
-      whileHover={{ scale: 1.1 }}
-      whileTap={{ scale: 0.9 }}
+      whileHover={{ scale: 1.04 }}
+      whileTap={{ scale: 0.94 }}
       aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
       title={isDark ? "Light Mode" : "Dark Mode"}
     >
@@ -21,7 +21,7 @@ export default function ThemeToggle({ className = "" }) {
         className="theme-toggle-icon"
         initial={false}
         animate={{ rotate: isDark ? 0 : 180 }}
-        transition={{ duration: 0.4, ease: "easeInOut" }}
+        transition={{ duration: 0.25, ease: "easeOut" }}
       >
         {isDark ? (
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

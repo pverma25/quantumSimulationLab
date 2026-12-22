@@ -57,8 +57,8 @@ export default function Footer() {
                 href={s.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                whileHover={{ scale: 1.15, y: -2 }}
-                whileTap={{ scale: 0.9 }}
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.96 }}
                 className="footer-social-icon"
                 aria-label={s.id}
               >

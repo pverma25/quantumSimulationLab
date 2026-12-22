@@ -14,13 +14,13 @@ const PRESETS = [
 ];
 
 const GATES = [
-  { id: "X", label: "X (NOT)", color: "bg-red-500/20 text-red-400 hover:bg-red-500/30 border-red-500/30" },
-  { id: "Y", label: "Y", color: "bg-green-500/20 text-green-400 hover:bg-green-500/30 border-green-500/30" },
-  { id: "Z", label: "Z (Phase)", color: "bg-[var(--color-app-primary)]/20 text-[var(--color-app-primary)] hover:bg-[var(--color-app-primary)]/30 border-[var(--color-app-primary)]/30" },
-  { id: "H", label: "H (Hadamard)", color: "bg-[var(--color-app-accent)]/20 text-[var(--color-app-accent)] hover:bg-[var(--color-app-accent)]/30 border-[var(--color-app-accent)]/30" },
-  { id: "S", label: "S", color: "bg-purple-500/20 text-purple-400 hover:bg-purple-500/30 border-purple-500/30" },
-  { id: "T", label: "T", color: "bg-purple-500/20 text-purple-400 hover:bg-purple-500/30 border-purple-500/30" },
-  { id: "CX", label: "CX (ctrl=1)", color: "bg-pink-500/20 text-pink-400 hover:bg-pink-500/30 border-pink-500/30" },
+  { id: "X", label: "X (NOT)", color: "bg-[var(--color-app-error)]/12 text-[var(--color-app-error)] hover:bg-[var(--color-app-error)]/20 border-[var(--color-app-error)]/30" },
+  { id: "Y", label: "Y", color: "bg-[var(--color-app-success)]/12 text-[var(--color-app-success)] hover:bg-[var(--color-app-success)]/20 border-[var(--color-app-success)]/30" },
+  { id: "Z", label: "Z (Phase)", color: "bg-[var(--color-app-primary)]/12 text-[var(--color-app-primary)] hover:bg-[var(--color-app-primary)]/20 border-[var(--color-app-primary)]/30" },
+  { id: "H", label: "H (Hadamard)", color: "bg-[var(--color-app-accent)]/12 text-[var(--color-app-accent)] hover:bg-[var(--color-app-accent)]/20 border-[var(--color-app-accent)]/30" },
+  { id: "S", label: "S", color: "bg-[var(--color-app-warning)]/12 text-[var(--color-app-warning)] hover:bg-[var(--color-app-warning)]/20 border-[var(--color-app-warning)]/30" },
+  { id: "T", label: "T", color: "bg-[var(--color-app-warning)]/12 text-[var(--color-app-warning)] hover:bg-[var(--color-app-warning)]/20 border-[var(--color-app-warning)]/30" },
+  { id: "CX", label: "CX (ctrl=1)", color: "bg-[var(--color-app-primary)]/15 text-[var(--color-app-primary)] hover:bg-[var(--color-app-primary)]/25 border-[var(--color-app-primary)]/40" },
 ];
 
 export default function BlochSphereFullScreenPage() {
@@ -121,8 +121,8 @@ export default function BlochSphereFullScreenPage() {
     <div className="flex h-screen w-screen flex-col bg-[var(--color-app-base)] text-[var(--color-app-text-main)]">
       {/* Top Bar */}
       <div className="flex items-center justify-between bg-[var(--color-app-surface)] px-6 py-4 border-b border-[var(--color-app-border)]">
-        <h1 className="text-xs font-bold flex items-center gap-3">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-[var(--color-app-primary)] to-[var(--color-app-primary-hover)]">
+        <h1 className="font-editorial text-lg font-bold flex items-center gap-3">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--color-app-primary)]">
             <svg className="h-4 w-4 text-[var(--color-app-base)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
               <circle cx="12" cy="12" r="10" />
               <path d="M12 2a15 15 0 010 20M2 12h20" />
@@ -169,11 +169,11 @@ export default function BlochSphereFullScreenPage() {
         <div className="w-full lg:w-96 bg-[var(--color-app-surface)] p-6 overflow-y-auto flex flex-col gap-8 border-l border-[var(--color-app-border)]" data-lenis-prevent="true">
           
           {/* State readout */}
-          <div className="rounded-lg app-glass p-5">
+          <div className="rounded-lg bg-[var(--color-app-card-bg)] border border-[var(--color-app-border)] p-5">
             <p className="mb-3 text-xs font-bold uppercase tracking-[0.15em] text-[var(--color-app-accent)] border-b border-[var(--color-app-border)] pb-2">
               Qubit State
             </p>
-            <p className="font-mono text-xs leading-relaxed">
+            <p className="font-mono tabular-nums text-xs leading-relaxed">
               |ψ⟩ = <br/>
               <span className="text-[var(--color-app-primary)] font-bold">{alpha}</span>
               <span className="text-[var(--color-app-text-muted)]">|0⟩</span>
@@ -193,7 +193,7 @@ export default function BlochSphereFullScreenPage() {
                 <label className="text-xs font-semibold text-[var(--color-app-text-light)]">
                   θ (Polar angle)
                 </label>
-                <span className="font-mono text-xs text-[var(--color-app-accent)] font-semibold bg-[var(--color-app-accent)]/10 px-2 py-0.5 rounded-lg border border-[var(--color-app-accent)]/20">
+                <span className="font-mono tabular-nums text-xs text-[var(--color-app-accent)] font-semibold bg-[var(--color-app-accent)]/10 px-2 py-0.5 rounded-lg border border-[var(--color-app-accent)]/20">
                   {theta.toFixed(3)} rad ({((theta * 180) / Math.PI).toFixed(1)}°)
                 </span>
               </div>
@@ -219,7 +219,7 @@ export default function BlochSphereFullScreenPage() {
                 <label className="text-xs font-semibold text-[var(--color-app-text-light)]">
                   φ (Azimuthal angle)
                 </label>
-                <span className="font-mono text-xs text-[var(--color-app-primary)] font-semibold bg-[var(--color-app-primary)]/10 px-2 py-0.5 rounded-lg border border-[var(--color-app-primary)]/20">
+                <span className="font-mono tabular-nums text-xs text-[var(--color-app-primary)] font-semibold bg-[var(--color-app-primary)]/10 px-2 py-0.5 rounded-lg border border-[var(--color-app-primary)]/20">
                   {phi.toFixed(3)} rad ({((phi * 180) / Math.PI).toFixed(1)}°)
                 </span>
               </div>
@@ -250,7 +250,7 @@ export default function BlochSphereFullScreenPage() {
                 <button
                   key={preset.label}
                   onClick={() => handlePreset(preset)}
-                  className="rounded-lg border border-[var(--color-app-border-light)] bg-[var(--color-app-surface-hover)] px-3 py-2 font-mono text-xs text-[var(--color-app-text-light)] hover:bg-[var(--color-app-surface-alt)] hover:text-[var(--color-app-primary)] hover:border-[var(--color-app-primary)]/30 transition-colors font-bold"
+                  className="rounded-lg border border-[var(--color-app-border)] bg-[var(--color-app-surface-hover)] px-3 py-2 font-mono tabular-nums text-xs text-[var(--color-app-text-light)] hover:bg-[var(--color-app-surface-alt)] hover:text-[var(--color-app-primary)] hover:border-[var(--color-app-primary)]/30 transition-colors font-bold"
                 >
                   {preset.label}
                 </button>

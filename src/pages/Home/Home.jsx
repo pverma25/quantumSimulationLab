@@ -15,21 +15,17 @@ export default function Home() {
 
         {/* Hero Section */}
         <header className="mb-12 relative">
-          {/* Decorative particles */}
-          <div className="absolute top-0 right-0 w-64 h-64 rounded-full bg-[var(--color-app-primary)]/5 blur-3xl pointer-events-none" />
-          <div className="absolute bottom-0 left-20 w-48 h-48 rounded-full bg-[var(--color-app-accent)]/5 blur-3xl pointer-events-none" />
-          
           <div className="relative">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[var(--color-app-accent)]/30 bg-[var(--color-app-accent)]/10 px-4 py-1.5 mb-4">
-              <svg className="h-3.5 w-3.5 text-[var(--color-app-accent)]" fill="currentColor" viewBox="0 0 24 24">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[var(--color-app-border)] bg-[var(--color-app-surface)] px-4 py-1.5 mb-4">
+              <svg className="h-3.5 w-3.5 text-[var(--color-app-primary)]" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/>
               </svg>
-              <span className="text-xs font-bold uppercase tracking-[0.15em] text-[var(--color-app-accent)]">
+              <span className="text-xs font-bold uppercase tracking-[0.15em] text-[var(--color-app-primary)]">
                 {APP_ORG}
               </span>
             </div>
 
-            <h1 className="text-4xl font-extrabold tracking-tight text-[var(--color-app-text-main)] mb-3">
+            <h1 className="font-editorial text-4xl font-bold tracking-tight text-[var(--color-app-text-main)] mb-3">
               {APP_NAME}
             </h1>
             <p className="text-xs font-medium text-[var(--color-app-primary)]">
@@ -54,13 +50,13 @@ export default function Home() {
         <div className="mb-10 flex gap-3">
           <button
             onClick={() => navigate("/algorithm/grover-search")}
-            className="rounded-lg bg-gradient-to-r from-[var(--color-app-primary)] to-[var(--color-app-primary-hover)] px-5 py-2.5 text-xs font-bold text-[var(--color-app-base)] hover:shadow-lg hover:shadow-[rgba(0,212,255,0.2)] transition-all"
+            className="rounded-lg bg-[var(--color-app-cta-bg)] px-5 py-2.5 text-xs font-bold text-[var(--color-app-cta-text)] hover:opacity-90 transition-all cursor-pointer"
           >
             Start with Grover's Search →
           </button>
           <button
             onClick={() => navigate("/sandbox")}
-            className="rounded-lg border border-[var(--color-app-accent)]/30 bg-[var(--color-app-accent)]/10 px-5 py-2.5 text-xs font-bold text-[var(--color-app-accent)] hover:bg-[var(--color-app-accent)]/20 transition-all"
+            className="rounded-lg border border-[var(--color-app-border)] bg-[var(--color-app-surface)] px-5 py-2.5 text-xs font-bold text-[var(--color-app-text-main)] hover:border-[var(--color-app-card-hover-border)] hover:bg-[var(--color-app-surface-hover)] transition-all cursor-pointer"
           >
             Open Sandbox
           </button>
@@ -104,10 +100,10 @@ export default function Home() {
 
 function StatCard({ label, value, icon }) {
   return (
-    <div className="app-glass rounded-lg px-5 py-3 min-w-[120px]">
+    <div className="rounded-lg border border-[var(--color-app-card-border)] bg-[var(--color-app-card-bg)] px-5 py-3 min-w-[120px]">
       <div className="flex items-center gap-2 mb-1">
         <span className="text-xs">{icon}</span>
-        <span className="text-xs font-extrabold text-[var(--color-app-text-main)]">{value}</span>
+        <span className="text-xs font-extrabold tabular-nums text-[var(--color-app-text-main)]">{value}</span>
       </div>
       <span className="text-xs uppercase tracking-wider text-[var(--color-app-text-muted)]">{label}</span>
     </div>
@@ -118,7 +114,7 @@ function AlgoGridCard({ algorithm, onClick }) {
   return (
     <button
       onClick={onClick}
-      className="text-left p-4 rounded-lg app-glass app-card-hover block w-full cursor-pointer"
+      className="text-left p-4 rounded-lg border border-[var(--color-app-card-border)] bg-[var(--color-app-card-bg)] app-card-hover block w-full cursor-pointer"
     >
       <h4 className="text-xs font-bold text-[var(--color-app-text-main)]">
         {algorithm.name}

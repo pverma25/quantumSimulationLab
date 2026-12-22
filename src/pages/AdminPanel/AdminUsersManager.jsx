@@ -63,13 +63,13 @@ export default function AdminUsersManager() {
   }
 
   if (loading) {
-    return <div className="p-8 text-[var(--color-app-text-muted)] animate-pulse">Loading Users...</div>;
+    return <div className="p-8 text-[var(--color-app-text-muted)]">Loading Users...</div>;
   }
 
   return (
-    <div className="p-8">
-      <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
-        <h1 className="text-3xl font-extrabold text-[var(--color-app-text-main)]">User Management</h1>
+    <div className="p-8 max-w-6xl mx-auto">
+      <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4 pb-6 border-b border-[var(--color-app-border)]">
+        <h1 className="font-serif text-3xl font-semibold tracking-tight text-[var(--color-app-text-main)]">User Management</h1>
         <div className="relative">
           <input
             type="text"
@@ -79,10 +79,10 @@ export default function AdminUsersManager() {
               setSearch(e.target.value);
               setPage(1); // Reset to first page on search
             }}
-            className="w-full md:w-64 rounded-lg px-4 py-2 pl-10 text-sm outline-none transition-all"
+            className="w-full md:w-64 rounded-lg px-4 py-2 pl-10 text-sm outline-none transition-colors duration-200 focus:border-[var(--color-app-primary)]"
             style={{
-              border: "1px solid var(--color-app-border)",
-              background: "var(--color-app-base)",
+              border: "1px solid var(--color-app-input-border)",
+              background: "var(--color-app-input-bg)",
               color: "var(--color-app-text-main)",
             }}
           />
@@ -92,29 +92,32 @@ export default function AdminUsersManager() {
         </div>
       </div>
       
-      <div className="overflow-x-auto app-glass rounded-xl border border-[var(--color-app-border)] shadow-lg mb-6">
+      <div className="overflow-x-auto bg-[var(--color-app-surface)] rounded-xl border border-[var(--color-app-border)] mb-6">
         <table className="w-full text-left text-sm">
-          <thead className="bg-[rgba(139,92,246,0.1)] text-[var(--color-app-text-main)] uppercase border-b border-[var(--color-app-border)]">
+          <thead className="bg-[var(--color-app-base)] text-[var(--color-app-text-muted)] uppercase text-xs tracking-wider border-b border-[var(--color-app-border)]">
             <tr>
-              <th className="px-6 py-4 font-bold">Name</th>
-              <th className="px-6 py-4 font-bold">Username</th>
-              <th className="px-6 py-4 font-bold">Email</th>
-              <th className="px-6 py-4 font-bold">Role</th>
-              <th className="px-6 py-4 font-bold">Actions</th>
+              <th className="px-6 py-3.5 font-semibold">Name</th>
+              <th className="px-6 py-3.5 font-semibold">Username</th>
+              <th className="px-6 py-3.5 font-semibold">Email</th>
+              <th className="px-6 py-3.5 font-semibold">Role</th>
+              <th className="px-6 py-3.5 font-semibold">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[var(--color-app-border)] text-[var(--color-app-text-muted)]">
             {users.map((u) => (
-              <tr key={u._id} className="hover:bg-[rgba(255,255,255,0.02)] transition-colors">
-                <td className="px-6 py-4">{u.name || "-"}</td>
-                <td className="px-6 py-4 font-medium" style={{ color: "var(--color-app-primary)" }}>{u.username}</td>
+              <tr key={u._id} className="hover:bg-[var(--color-app-surface-hover)] transition-colors duration-200">
+                <td className="px-6 py-4 text-[var(--color-app-text-main)]">{u.name || "-"}</td>
+                <td className="px-6 py-4 font-medium font-mono" style={{ color: "var(--color-app-primary)" }}>{u.username}</td>
                 <td className="px-6 py-4">{u.email || "-"}</td>
                 <td className="px-6 py-4">
-                  <span className={`px-2 py-1 rounded-full text-xs font-bold ${
-                    u.role === "admin" 
-                      ? "bg-red-500/20 text-red-400 border border-red-500/30" 
-                      : "bg-blue-500/20 text-blue-400 border border-blue-500/30"
-                  }`}>
+                  <span
+                    className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border"
+                    style={
+                      u.role === "admin"
+                        ? { borderColor: "var(--color-app-error)", color: "var(--color-app-error)", background: "rgba(220, 38, 38, 0.08)" }
+                        : { borderColor: "var(--color-app-border)", color: "var(--color-app-text-muted)", background: "var(--color-app-base)" }
+                    }
+                  >
                     {u.role.toUpperCase()}
                   </span>
                 </td>
@@ -122,7 +125,7 @@ export default function AdminUsersManager() {
                   <button
                     onClick={() => toggleRole(u._id, u.role)}
                     disabled={u._id === currentUser?.id}
-                    className="px-3 py-1 rounded border border-[var(--color-app-border)] bg-[var(--color-app-base)] text-[var(--color-app-text-main)] hover:bg-[var(--color-app-primary)] hover:border-[var(--color-app-primary)] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="px-3 py-1.5 rounded-lg border border-[var(--color-app-border)] bg-[var(--color-app-base)] text-xs font-semibold text-[var(--color-app-text-main)] hover:border-[var(--color-app-primary)] hover:text-[var(--color-app-primary)] transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {u.role === "admin" ? "Demote to User" : "Promote to Admin"}
                   </button>
@@ -139,17 +142,17 @@ export default function AdminUsersManager() {
           <button
             onClick={() => setPage((p) => Math.max(1, p - 1))}
             disabled={page === 1}
-            className="px-4 py-2 rounded-lg border border-[var(--color-app-border)] bg-[var(--color-app-base)] text-[var(--color-app-text-main)] disabled:opacity-50 disabled:cursor-not-allowed hover:bg-[rgba(255,255,255,0.05)] transition-colors"
+            className="px-4 py-2 rounded-lg border border-[var(--color-app-border)] bg-[var(--color-app-surface)] text-sm text-[var(--color-app-text-main)] disabled:opacity-50 disabled:cursor-not-allowed hover:bg-[var(--color-app-surface-hover)] transition-colors duration-200"
           >
             Previous
           </button>
-          <span className="text-sm font-medium" style={{ color: "var(--color-app-text-muted)" }}>
+          <span className="text-sm font-medium tabular-nums" style={{ color: "var(--color-app-text-muted)" }}>
             Page {page} of {totalPages}
           </span>
           <button
             onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
             disabled={page === totalPages}
-            className="px-4 py-2 rounded-lg border border-[var(--color-app-border)] bg-[var(--color-app-base)] text-[var(--color-app-text-main)] disabled:opacity-50 disabled:cursor-not-allowed hover:bg-[rgba(255,255,255,0.05)] transition-colors"
+            className="px-4 py-2 rounded-lg border border-[var(--color-app-border)] bg-[var(--color-app-surface)] text-sm text-[var(--color-app-text-main)] disabled:opacity-50 disabled:cursor-not-allowed hover:bg-[var(--color-app-surface-hover)] transition-colors duration-200"
           >
             Next
           </button>

@@ -6,16 +6,16 @@ import * as THREE from "three";
 const SPHERE_RADIUS = 1.5;
 const AXIS_LENGTH = SPHERE_RADIUS + 0.5;
 
-/* ─── QL Color Scheme ──────────────────────── */
+/* ─── Warm Editorial Color Scheme ────────────── */
 const COLORS = {
-  sphere: "#162d4a",
-  equator: "#1c3a5e",
-  xAxis: "#ff6b6b",
-  yAxis: "#34d399",
-  zAxis: "#00d4ff",
-  vector: "#c7a94e",
-  vectorTip: "#ddc06a",
-  grid: "#1c3a5e",
+  sphere: "#A8A29E",
+  equator: "#A8A29E",
+  xAxis: "#C2410C",
+  yAxis: "#15803D",
+  zAxis: "#D97706",
+  vector: "#EA580C",
+  vectorTip: "#EA580C",
+  grid: "#A8A29E",
 };
 
 
@@ -193,33 +193,33 @@ export default function BlochSphere3D({ theta = 0, phi = 0 }) {
       </Text>
 
       {/* ─── Qubit State Labels ──────────────── */}
-      <Text position={[0, SPHERE_RADIUS + 0.35, 0]} fontSize={0.25} color="#00d4ff" anchorX="center">
+      <Text position={[0, SPHERE_RADIUS + 0.35, 0]} fontSize={0.25} color="#D97706" anchorX="center">
         |0⟩
       </Text>
-      <Text position={[0, -SPHERE_RADIUS - 0.35, 0]} fontSize={0.25} color="#00d4ff" anchorX="center">
+      <Text position={[0, -SPHERE_RADIUS - 0.35, 0]} fontSize={0.25} color="#D97706" anchorX="center">
         |1⟩
       </Text>
-      <Text position={[SPHERE_RADIUS + 0.35, 0, 0]} fontSize={0.2} color="#8899aa" anchorX="left">
+      <Text position={[SPHERE_RADIUS + 0.35, 0, 0]} fontSize={0.2} color="#A8A29E" anchorX="left">
         |+⟩
       </Text>
-      <Text position={[-SPHERE_RADIUS - 0.35, 0, 0]} fontSize={0.2} color="#8899aa" anchorX="right">
+      <Text position={[-SPHERE_RADIUS - 0.35, 0, 0]} fontSize={0.2} color="#A8A29E" anchorX="right">
         |−⟩
       </Text>
-      <Text position={[0, 0, SPHERE_RADIUS + 0.35]} fontSize={0.2} color="#34d399" anchorX="left">
+      <Text position={[0, 0, SPHERE_RADIUS + 0.35]} fontSize={0.2} color="#22C55E" anchorX="left">
         |i⟩
       </Text>
-      <Text position={[0, 0, -SPHERE_RADIUS - 0.35]} fontSize={0.2} color="#34d399" anchorX="right">
+      <Text position={[0, 0, -SPHERE_RADIUS - 0.35]} fontSize={0.2} color="#22C55E" anchorX="right">
         |-i⟩
       </Text>
 
       {/* ─── Theta Arc ──────────────────────── */}
       {thetaArc.length > 1 && (
-        <Line points={thetaArc} color="#c7a94e" lineWidth={2} transparent opacity={0.8} />
+        <Line points={thetaArc} color="#EA580C" lineWidth={2} transparent opacity={0.85} />
       )}
 
       {/* ─── Phi Arc ────────────────────────── */}
       {phiArc.length > 1 && (
-        <Line points={phiArc} color="#00d4ff" lineWidth={2} transparent opacity={0.8} />
+        <Line points={phiArc} color="#D97706" lineWidth={2} transparent opacity={0.85} />
       )}
 
       {/* ─── Angle Labels (HTML overlays) ──── */}
@@ -232,7 +232,7 @@ export default function BlochSphere3D({ theta = 0, phi = 0 }) {
           ]}
           style={{ pointerEvents: "none" }}
         >
-          <span className="text-xs font-mono font-bold px-1.5 py-0.5 rounded" style={{ color: "#c7a94e", background: "rgba(10,22,40,0.9)", border: "1px solid rgba(199,169,78,0.3)" }}>θ</span>
+          <span className="text-xs font-mono font-bold px-1.5 py-0.5 rounded" style={{ color: "#EA580C", background: "rgba(23,21,19,0.92)", border: "1px solid rgba(234,88,12,0.35)" }}>θ</span>
         </Html>
       )}
       {phiArc.length > 1 && (
@@ -244,7 +244,7 @@ export default function BlochSphere3D({ theta = 0, phi = 0 }) {
           ]}
           style={{ pointerEvents: "none" }}
         >
-          <span className="text-xs font-mono font-bold px-1.5 py-0.5 rounded" style={{ color: "#00d4ff", background: "rgba(10,22,40,0.9)", border: "1px solid rgba(0,212,255,0.3)" }}>φ</span>
+          <span className="text-xs font-mono font-bold px-1.5 py-0.5 rounded" style={{ color: "#D97706", background: "rgba(23,21,19,0.92)", border: "1px solid rgba(217,119,6,0.35)" }}>φ</span>
         </Html>
       )}
 
@@ -275,7 +275,7 @@ export default function BlochSphere3D({ theta = 0, phi = 0 }) {
             stateVec.toArray(),
             [stateVec.x, 0, stateVec.z],
           ]}
-          color="#8899aa"
+          color="#A8A29E"
           lineWidth={1}
           dashed
           dashSize={0.05}

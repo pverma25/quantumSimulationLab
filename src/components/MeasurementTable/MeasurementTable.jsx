@@ -2,7 +2,7 @@ export default function MeasurementTable({ measurements }) {
   if (!measurements || measurements.length === 0) return null;
 
   return (
-    <div className="rounded-lg app-glass p-4">
+    <div className="rounded-lg app-glass bg-[var(--color-app-card-bg)] border border-[var(--color-app-card-border)] p-4">
       <h4 className="mb-4 text-xs font-bold uppercase tracking-[0.15em] text-[var(--color-app-accent)] flex items-center gap-1.5">
         <svg className="h-4 w-4 text-[var(--color-app-accent-hover)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
           <path strokeLinecap="round" strokeLinejoin="round" d="M3 10h18M3 14h18M3 6h18M3 18h18" />
@@ -32,7 +32,7 @@ export default function MeasurementTable({ measurements }) {
             {measurements.map((m, i) => (
               <tr
                 key={i}
-                className="border-b border-[var(--color-app-border)] hover:bg-[rgba(0,212,255,0.03)] transition-colors"
+                className="border-b border-[var(--color-app-border)] hover:bg-[var(--color-app-surface-hover)] transition-colors"
               >
                 <td className="px-4 py-2.5 font-mono text-[var(--color-app-text-main)]">
                   {m.state}
@@ -46,7 +46,7 @@ export default function MeasurementTable({ measurements }) {
                 <td className="px-4 py-2.5">
                   <div className="h-2 w-full rounded-full bg-[var(--color-app-base)] overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-[var(--color-app-primary)] to-[var(--color-app-primary-hover)] transition-all duration-500"
+                      className="h-full rounded-full bg-[var(--color-app-primary)] transition-all duration-500"
                       style={{ width: `${m.probability * 100}%` }}
                     />
                   </div>

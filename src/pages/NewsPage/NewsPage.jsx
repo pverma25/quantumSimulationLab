@@ -7,14 +7,14 @@ import { useNavigate } from "react-router-dom";
 import { getNews, searchGNews } from "../../services/api";
 
 const tagColors = {
-  Hardware: "#3b82f6",
-  Research: "#8b5cf6",
-  Policy: "#f59e0b",
-  Industry: "#10b981",
-  Algorithm: "#06b6d4",
-  Defence: "#ef4444",
-  Space: "#6366f1",
-  Healthcare: "#ec4899",
+  Hardware: "#C2410C",
+  Research: "#9A3412",
+  Policy: "#B45309",
+  Industry: "#15803D",
+  Algorithm: "#78716C",
+  Defence: "#B91C1C",
+  Space: "#D97706",
+  Healthcare: "#57534E",
 };
 
 /* ───── Shimmer skeleton card ───── */
@@ -64,7 +64,7 @@ function TabButton({ active, label, icon, onClick, count }) {
       <span>{icon}</span>
       <span>{label}</span>
       {count !== undefined && (
-        <span style={{
+        <span className="tabular-nums" style={{
           fontSize: "0.65rem",
           fontWeight: 800,
           padding: "0.1rem 0.45rem",
@@ -223,11 +223,11 @@ function GNewsFeaturedCard({ article }) {
         textDecoration: "none",
         borderRadius: "1.25rem",
         border: "1px solid var(--color-app-card-border)",
-        background: "linear-gradient(135deg, var(--color-app-primary-glow), rgba(139,92,246,0.05))",
+        background: "var(--color-app-card-bg)",
         marginBottom: "2.5rem",
         cursor: "pointer",
         overflow: "hidden",
-        transition: "all 0.3s",
+        transition: "border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease",
       }}
     >
       {/* Image side */}
@@ -276,7 +276,7 @@ function GNewsFeaturedCard({ article }) {
             🌐 Live Feed
           </span>
         </div>
-        <h2 style={{ fontSize: "1.5rem", fontWeight: 800, color: "var(--color-app-text-main)", marginBottom: "0.75rem", lineHeight: 1.3 }}>
+        <h2 style={{ fontFamily: "var(--font-serif)", fontSize: "1.65rem", fontWeight: 700, letterSpacing: "-0.02em", color: "var(--color-app-text-main)", marginBottom: "0.75rem", lineHeight: 1.3 }}>
           {article.title}
         </h2>
         <p style={{ fontSize: "0.9rem", color: "var(--color-app-text-muted)", lineHeight: 1.7, marginBottom: "1rem", maxWidth: 500 }}>
@@ -388,8 +388,8 @@ export default function NewsPage() {
           transition={{ duration: 0.5 }}
           style={{ textAlign: "center", marginBottom: "2rem" }}
         >
-          <h1 style={{ fontSize: "2.5rem", fontWeight: 800, marginBottom: "0.75rem" }}>
-            Quantum <span style={{ background: "linear-gradient(135deg, #3b82f6, #8b5cf6, #06b6d4)", backgroundClip: "text", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>News</span>
+          <h1 style={{ fontFamily: "var(--font-serif)", fontSize: "2.75rem", fontWeight: 700, letterSpacing: "-0.02em", marginBottom: "0.75rem" }}>
+            Quantum <span style={{ color: "var(--color-app-primary)" }}>News</span>
           </h1>
           <p style={{ color: "var(--color-app-text-muted)", fontSize: "0.95rem", maxWidth: 500, margin: "0 auto" }}>
             Stay updated with the latest developments in the global quantum computing landscape
@@ -458,12 +458,12 @@ export default function NewsPage() {
                     padding: "0.75rem 1.5rem",
                     borderRadius: "0.75rem",
                     border: "none",
-                    background: "var(--color-app-primary)",
-                    color: "white",
+                    background: "var(--color-app-cta-bg)",
+                    color: "var(--color-app-cta-text)",
                     fontWeight: 700,
                     fontSize: "0.85rem",
                     cursor: "pointer",
-                    transition: "all 0.2s",
+                    transition: "opacity 0.2s",
                   }}
                 >
                   Search
@@ -584,12 +584,12 @@ export default function NewsPage() {
                         initial={{ opacity: 0, y: 30 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.1, duration: 0.5 }}
-                        whileHover={{ y: -4 }}
+                        whileHover={{ y: -2 }}
                         style={{
                           padding: "2.5rem",
                           borderRadius: "1.25rem",
                           border: "1px solid var(--color-app-card-border)",
-                          background: "linear-gradient(135deg, var(--color-app-primary-glow), rgba(139,92,246,0.05))",
+                          background: "var(--color-app-card-bg)",
                           marginBottom: "2.5rem",
                           cursor: "pointer",
                         }}
@@ -602,13 +602,13 @@ export default function NewsPage() {
                           fontSize: "0.65rem",
                           fontWeight: 700,
                           textTransform: "uppercase",
-                          background: `${tagColors[featuredNews.tag] || "#f59e0b"}20`,
-                          color: tagColors[featuredNews.tag] || "#f59e0b",
+                          background: `${tagColors[featuredNews.tag] || "#B45309"}20`,
+                          color: tagColors[featuredNews.tag] || "#B45309",
                           marginBottom: "0.75rem",
                         }}>
                           🔥 Featured — {featuredNews.tag}
                         </span>
-                        <h2 style={{ fontSize: "1.5rem", fontWeight: 800, color: "var(--color-app-text-main)", marginBottom: "0.75rem" }}>
+                        <h2 style={{ fontFamily: "var(--font-serif)", fontSize: "1.65rem", fontWeight: 700, letterSpacing: "-0.02em", color: "var(--color-app-text-main)", marginBottom: "0.75rem" }}>
                           {featuredNews.title}
                         </h2>
                         <p style={{ fontSize: "0.9rem", color: "var(--color-app-text-muted)", lineHeight: 1.7, marginBottom: "1rem", maxWidth: 700 }}>
@@ -689,7 +689,7 @@ export default function NewsPage() {
                       >
                         Previous
                       </button>
-                      <span style={{ fontSize: "0.9rem", color: "var(--color-app-text-muted)" }}>Page {dbPage} of {dbTotalPages}</span>
+                      <span className="tabular-nums" style={{ fontSize: "0.9rem", color: "var(--color-app-text-muted)" }}>Page {dbPage} of {dbTotalPages}</span>
                       <button
                         onClick={() => { setDbPage((p) => Math.min(dbTotalPages, p + 1)); window.scrollTo(0, 0); }}
                         disabled={dbPage === dbTotalPages}

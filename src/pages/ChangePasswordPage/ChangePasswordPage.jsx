@@ -53,10 +53,10 @@ export default function ChangePasswordPage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4 }}
-          className="rounded-3xl border border-[var(--color-app-border)] bg-[var(--color-app-glass)] p-8 shadow-xl"
+          className="rounded-2xl border border-[var(--color-app-card-border)] bg-[var(--color-app-card-bg)] p-8"
         >
           <div className="mb-6">
-            <h1 className="text-3xl font-bold" style={{ color: "var(--color-app-text-main)" }}>
+            <h1 className="font-editorial text-3xl font-bold" style={{ color: "var(--color-app-text-main)" }}>
               Change Password
             </h1>
             <p className="mt-2 text-sm" style={{ color: "var(--color-app-text-muted)" }}>
@@ -126,13 +126,27 @@ export default function ChangePasswordPage() {
             </div>
 
             {error && (
-              <div className="rounded-2xl bg-red-500/10 px-4 py-3 text-sm text-red-400">
+              <div
+                className="rounded-lg px-4 py-3 text-sm"
+                style={{
+                  color: "var(--color-app-error)",
+                  background: "rgba(220, 38, 38, 0.08)",
+                  border: "1px solid rgba(220, 38, 38, 0.25)",
+                }}
+              >
                 {error}
               </div>
             )}
 
             {success && (
-              <div className="rounded-2xl bg-emerald-500/10 px-4 py-3 text-sm text-emerald-500">
+              <div
+                className="rounded-lg px-4 py-3 text-sm"
+                style={{
+                  color: "var(--color-app-success)",
+                  background: "rgba(22, 163, 74, 0.08)",
+                  border: "1px solid rgba(22, 163, 74, 0.25)",
+                }}
+              >
                 {success}
               </div>
             )}
@@ -140,7 +154,11 @@ export default function ChangePasswordPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-2xl bg-gradient-to-r from-indigo-500 to-violet-600 px-5 py-3 text-sm font-bold text-white transition-all disabled:opacity-60"
+              className="w-full rounded-lg px-5 py-3 text-sm font-bold transition-all disabled:opacity-60 cursor-pointer hover:opacity-90"
+              style={{
+                background: "var(--color-app-cta-bg)",
+                color: "var(--color-app-cta-text)",
+              }}
             >
               {loading ? "Updating password..." : "Update Password"}
             </button>
