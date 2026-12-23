@@ -12,7 +12,7 @@ const Challenge = require("../models/Challenge");
 const Course = require("../models/Course");
 
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
-const MODEL_NAME = "gemini-1.5-flash";
+const MODEL_NAME = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 
 let genAI = null;
 if (GEMINI_API_KEY) {

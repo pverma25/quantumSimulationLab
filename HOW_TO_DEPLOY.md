@@ -41,6 +41,10 @@ VITE_GOOGLE_CLIENT_ID=...
 
 # GNews API (News ke liye)
 GNEWS_API_KEY=...
+
+# AI Tutor (Gemini API)
+GEMINI_API_KEY=your_gemini_api_key
+GEMINI_MODEL=gemini-3.5-flash-lite
 ```
 *(Aap chahein toh apni purani `.env` file ko seedha naye PC me copy-paste kar sakte hain).*
 
@@ -93,8 +97,9 @@ Agar aap isko kisi aur PC par local chalane ke bajaye internet par (live) deploy
 3. Frontend ko **Vercel.com** par deploy karein. Framework me `Vite` select karein aur Environment Variables me ye add karein:
    - `VITE_API_BASE_URL` → Render ka URL + `/api` (Jaise: `https://xyz.onrender.com/api`)
    - `VITE_GOOGLE_CLIENT_ID` → Aapka Google OAuth Client ID (Jaise: `878678...apps.googleusercontent.com`)
-4. Jab Vercel ka URL mil jaye, toh usko wapas Render me `FRONTEND_URL` naam se add kar dein taaki CORS block na kare.
-5. Google Cloud Console me bhi apna Vercel production URL add karein (neeche Section 7 dekhein).
+4. Render backend ke Environment settings me `GEMINI_API_KEY` set karein. `GEMINI_MODEL` defaults to `gemini-3.5-flash-lite`; use a model enabled for your Gemini API account if that model is unavailable. Free-tier access and limits depend on Google's current model availability and your account.
+5. Jab Vercel ka URL mil jaye, toh usko wapas Render me `FRONTEND_URL` naam se add kar dein taaki CORS block na kare.
+6. Google Cloud Console me bhi apna Vercel production URL add karein (neeche Section 7 dekhein).
 
 ---
 
