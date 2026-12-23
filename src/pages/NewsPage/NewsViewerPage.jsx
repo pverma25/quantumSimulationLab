@@ -8,14 +8,14 @@ import MathHTMLContainer from "../../components/MathHTMLContainer/MathHTMLContai
 import { getNews } from "../../services/api";
 
 const tagColors = {
-  Hardware: "#3b82f6",
-  Research: "#8b5cf6",
-  Policy: "#f59e0b",
-  Industry: "#10b981",
-  Algorithm: "#06b6d4",
-  Defence: "#ef4444",
-  Space: "#6366f1",
-  Healthcare: "#ec4899",
+  Hardware: "#C2410C",
+  Research: "#9A3412",
+  Policy: "#B45309",
+  Industry: "#15803D",
+  Algorithm: "#78716C",
+  Defence: "#B91C1C",
+  Space: "#D97706",
+  Healthcare: "#57534E",
 };
 
 export default function NewsViewerPage() {
@@ -66,7 +66,7 @@ export default function NewsViewerPage() {
         <Navbar />
         <div className="flex flex-col justify-center items-center flex-1">
           <h2 className="text-2xl font-bold mb-4">News not found</h2>
-          <button onClick={() => navigate("/news")} className="text-blue-400 hover:underline">
+          <button onClick={() => navigate("/news")} className="text-[var(--color-app-primary)] hover:underline cursor-pointer">
             ← Back to News
           </button>
         </div>
@@ -109,7 +109,7 @@ export default function NewsViewerPage() {
               </span>
             </div>
             
-            <h1 className="text-4xl md:text-5xl font-extrabold mb-6 leading-tight">
+            <h1 className="font-editorial text-4xl md:text-5xl font-bold mb-6 leading-tight">
               {newsItem.title}
             </h1>
             

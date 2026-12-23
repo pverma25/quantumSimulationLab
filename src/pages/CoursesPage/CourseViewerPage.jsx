@@ -85,13 +85,13 @@ export default function CourseViewerPage() {
         <Link to="/courses" className="text-sm font-semibold text-[var(--color-app-primary)] hover:underline mb-4 inline-block">
           &larr; Back to Courses
         </Link>
-        <h1 className="text-3xl font-extrabold text-[var(--color-app-text-main)] mb-2">{course.title}</h1>
+        <h1 className="font-editorial text-3xl font-bold text-[var(--color-app-text-main)] mb-2">{course.title}</h1>
         <p className="text-[var(--color-app-text-muted)] mb-6">{course.description}</p>
 
 
 
         {currentLecture ? (
-          <div className="app-glass p-2 rounded-2xl border border-[var(--color-app-border)] shadow-xl overflow-hidden">
+          <div className="bg-[var(--color-app-card-bg)] p-2 rounded-2xl border border-[var(--color-app-card-border)] overflow-hidden">
             <div className="relative w-full pb-[56.25%] bg-black rounded-xl overflow-hidden">
               <iframe 
                 className="absolute top-0 left-0 w-full h-full"
@@ -109,15 +109,15 @@ export default function CourseViewerPage() {
                 </h2>
                 {isLoggedIn && (
                   completedLectures.has(currentLectureIndex) ? (
-                    <span className="text-xs font-bold px-3 py-1.5 rounded-lg bg-green-500/15 text-green-500 border border-green-500/30 shrink-0">
+                    <span className="text-xs font-bold px-3 py-1.5 rounded-lg shrink-0" style={{ background: "rgba(22, 163, 74, 0.12)", color: "var(--color-app-success)", border: "1px solid rgba(22, 163, 74, 0.3)" }}>
                       ✓ Completed
                     </span>
                   ) : (
                     <button
                       onClick={handleMarkComplete}
                       disabled={marking}
-                      className="text-xs font-bold px-3 py-1.5 rounded-lg shrink-0 disabled:opacity-50"
-                      style={{ background: "var(--color-app-primary)", color: "#fff" }}
+                      className="text-xs font-bold px-3 py-1.5 rounded-lg shrink-0 disabled:opacity-50 cursor-pointer hover:opacity-90 transition-opacity"
+                      style={{ background: "var(--color-app-cta-bg)", color: "var(--color-app-cta-text)" }}
                     >
                       {marking ? "Saving..." : "Mark as Complete"}
                     </button>
@@ -130,7 +130,7 @@ export default function CourseViewerPage() {
             </div>
           </div>
         ) : (
-          <div className="app-glass p-12 text-center rounded-2xl border border-[var(--color-app-border)] text-[var(--color-app-text-muted)]">
+          <div className="bg-[var(--color-app-card-bg)] p-12 text-center rounded-2xl border border-[var(--color-app-card-border)] text-[var(--color-app-text-muted)]">
             No lectures available for this course yet.
           </div>
         )}
@@ -138,9 +138,9 @@ export default function CourseViewerPage() {
 
       {/* Lectures Sidebar */}
       <div className="w-full md:w-80 shrink-0">
-        <div className="app-glass p-6 rounded-2xl border border-[var(--color-app-border)] sticky top-24 max-h-[calc(100vh-8rem)] flex flex-col">
+        <div className="bg-[var(--color-app-card-bg)] p-6 rounded-2xl border border-[var(--color-app-card-border)] sticky top-24 max-h-[calc(100vh-8rem)] flex flex-col">
           <h3 className="text-lg font-bold text-[var(--color-app-text-main)] mb-4">Course Content</h3>
-          <div className="text-sm font-semibold text-[var(--color-app-primary)] mb-2">
+          <div className="text-sm font-semibold text-[var(--color-app-primary)] mb-2 tabular-nums">
             {course.lectures?.length || 0} Lectures
             {isLoggedIn && ` · ${completedLectures.size}/${course.lectures?.length || 0} completed`}
           </div>
@@ -150,7 +150,7 @@ export default function CourseViewerPage() {
                 className="h-full rounded-full transition-all"
                 style={{
                   width: `${course.lectures?.length ? (completedLectures.size / course.lectures.length) * 100 : 0}%`,
-                  background: "linear-gradient(90deg, var(--color-app-primary), var(--color-app-accent))",
+                  background: "var(--color-app-primary)",
                 }}
               />
             </div>
@@ -169,7 +169,7 @@ export default function CourseViewerPage() {
                 }`}
               >
                 <span className={`text-sm font-bold flex items-center gap-1.5 ${idx === currentLectureIndex ? "text-[var(--color-app-primary)]" : "text-[var(--color-app-text-main)]"}`}>
-                  {completedLectures.has(idx) && <span className="text-green-500">✓</span>}
+                  {completedLectures.has(idx) && <span style={{ color: "var(--color-app-success)" }}>✓</span>}
                   {idx + 1}. {lec.title}
                 </span>
                 <span className="text-xs font-semibold text-[var(--color-app-text-muted)]">

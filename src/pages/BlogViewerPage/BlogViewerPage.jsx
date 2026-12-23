@@ -101,7 +101,7 @@ export default function BlogViewerPage() {
         <Navbar />
         <div className="flex flex-col justify-center items-center flex-1">
           <h2 className="text-2xl font-bold mb-4">Blog not found</h2>
-          <button onClick={() => navigate("/blogs")} className="text-blue-400 hover:underline">
+          <button onClick={() => navigate("/blogs")} className="text-[var(--color-app-primary)] hover:underline cursor-pointer">
             ← Back to Blogs
           </button>
         </div>
@@ -129,7 +129,7 @@ export default function BlogViewerPage() {
         >
           <header className="mb-10 pb-10 border-b border-[var(--color-app-border)]">
             <div className="flex items-center gap-3 mb-6">
-              <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-purple-500/10 text-purple-400 border border-purple-500/20">
+              <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-[var(--color-app-primary-glow)] text-[var(--color-app-primary)] border border-[var(--color-app-border)]">
                 {blog.category}
               </span>
               <span className="text-[var(--color-app-text-muted)] text-sm">
@@ -137,12 +137,12 @@ export default function BlogViewerPage() {
               </span>
             </div>
             
-            <h1 className="text-4xl md:text-5xl font-extrabold mb-6 leading-tight">
+            <h1 className="font-editorial text-4xl md:text-5xl font-bold mb-6 leading-tight">
               {blog.title}
             </h1>
             
             <div className="flex items-center gap-4 text-[var(--color-app-text-light)]">
-              <div className="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center font-bold text-blue-400 border border-blue-500/30">
+              <div className="w-10 h-10 rounded-full bg-[var(--color-app-surface-alt)] flex items-center justify-center font-bold text-[var(--color-app-primary)] border border-[var(--color-app-border)]">
                 {blog.author.charAt(0)}
               </div>
               <div>
@@ -162,22 +162,22 @@ export default function BlogViewerPage() {
           <div className="mt-12 py-6 border-t border-[var(--color-app-border)] flex items-center gap-4">
             <button 
               onClick={handleLike}
-              className={`flex items-center gap-2 px-4 py-2 rounded-full border transition-colors ${
+              className={`flex items-center gap-2 px-4 py-2 rounded-full border transition-colors cursor-pointer ${
                 blog.likes?.includes(user?.id) 
-                  ? "bg-red-500/20 border-red-500/50 text-red-400" 
+                  ? "bg-[var(--color-app-primary-glow)] border-[var(--color-app-primary)] text-[var(--color-app-primary)]" 
                   : "bg-[var(--color-app-surface)] border-[var(--color-app-border)] hover:bg-[var(--color-app-surface-hover)] text-[var(--color-app-text-main)]"
               }`}
             >
               <span>{blog.likes?.includes(user?.id) ? '❤️' : '🤍'}</span>
-              <span className="font-bold">{blog.likes?.length || 0}</span>
+              <span className="font-bold tabular-nums">{blog.likes?.length || 0}</span>
             </button>
 
             <button 
               onClick={() => document.getElementById("comments-section").scrollIntoView({ behavior: 'smooth' })}
-              className="flex items-center gap-2 px-4 py-2 rounded-full border border-[var(--color-app-border)] bg-[var(--color-app-surface)] hover:bg-[var(--color-app-surface-hover)] text-[var(--color-app-text-main)] transition-colors"
+              className="flex items-center gap-2 px-4 py-2 rounded-full border border-[var(--color-app-border)] bg-[var(--color-app-surface)] hover:bg-[var(--color-app-surface-hover)] text-[var(--color-app-text-main)] transition-colors cursor-pointer"
             >
               <span>💬</span>
-              <span className="font-bold">{blog.comments?.length || 0}</span>
+              <span className="font-bold tabular-nums">{blog.comments?.length || 0}</span>
             </button>
 
             <button 
@@ -190,7 +190,7 @@ export default function BlogViewerPage() {
 
           {/* --- Comments Section --- */}
           <div id="comments-section" className="mt-12 pt-8 border-t border-[var(--color-app-border)]">
-            <h3 className="text-2xl font-bold mb-6">Comments</h3>
+            <h3 className="font-editorial text-2xl font-bold mb-6">Comments</h3>
             
             {isLoggedIn ? (
               <form onSubmit={handleCommentSubmit} className="mb-8">
@@ -198,20 +198,20 @@ export default function BlogViewerPage() {
                   value={commentText}
                   onChange={(e) => setCommentText(e.target.value)}
                   placeholder="Share your thoughts..."
-                  className="w-full bg-[var(--color-app-surface)] border border-[var(--color-app-border)] rounded-xl p-4 text-[var(--color-app-text-main)] focus:outline-none focus:border-blue-500 transition-colors resize-y min-h-[100px]"
+                  className="w-full bg-[var(--color-app-input-bg)] border border-[var(--color-app-input-border)] rounded-xl p-4 text-[var(--color-app-input-text)] focus:outline-none focus:border-[var(--color-app-primary)] transition-colors resize-y min-h-[100px]"
                 />
                 <button 
                   type="submit" 
                   disabled={isCommenting || !commentText.trim()}
-                  className="mt-3 bg-blue-600 hover:bg-blue-500 disabled:bg-gray-600 text-white px-6 py-2 rounded-lg font-bold transition-colors"
+                  className="mt-3 bg-[var(--color-app-cta-bg)] hover:opacity-90 disabled:opacity-40 text-[var(--color-app-cta-text)] px-6 py-2 rounded-lg font-bold transition-opacity cursor-pointer"
                 >
                   {isCommenting ? "Posting..." : "Post Comment"}
                 </button>
               </form>
             ) : (
-              <div className="bg-[var(--color-app-surface)] border border-[var(--color-app-border)] rounded-xl p-6 text-center mb-8">
+              <div className="bg-[var(--color-app-card-bg)] border border-[var(--color-app-card-border)] rounded-xl p-6 text-center mb-8">
                 <p className="text-[var(--color-app-text-muted)] mb-3">You must be logged in to leave a comment.</p>
-                <button onClick={() => navigate("/login")} className="bg-blue-600 hover:bg-blue-500 text-white px-6 py-2 rounded font-bold transition-colors">
+                <button onClick={() => navigate("/login")} className="bg-[var(--color-app-cta-bg)] hover:opacity-90 text-[var(--color-app-cta-text)] px-6 py-2 rounded-lg font-bold transition-opacity cursor-pointer">
                   Log In
                 </button>
               </div>
@@ -222,9 +222,9 @@ export default function BlogViewerPage() {
                 <p className="text-[var(--color-app-text-muted)] italic">No comments yet. Be the first to share your thoughts!</p>
               ) : (
                 blog.comments.slice().reverse().map((comment, index) => (
-                  <div key={index} className="bg-[var(--color-app-surface)] border border-[var(--color-app-border)] rounded-xl p-5">
+                  <div key={index} className="bg-[var(--color-app-card-bg)] border border-[var(--color-app-card-border)] rounded-xl p-5">
                     <div className="flex items-center gap-3 mb-3">
-                      <div className="w-8 h-8 rounded-full bg-purple-500/20 flex items-center justify-center font-bold text-purple-400 border border-purple-500/30 text-sm">
+                      <div className="w-8 h-8 rounded-full bg-[var(--color-app-surface-alt)] flex items-center justify-center font-bold text-[var(--color-app-primary)] border border-[var(--color-app-border)] text-sm">
                         {comment.username.charAt(0).toUpperCase()}
                       </div>
                       <div>

@@ -169,7 +169,7 @@ export default function DocsPage() {
                 {section.subsections && section.subsections.map((sub) => (
                   <div key={sub.name} className="docs-sidebar-subsection">
                     <button 
-                      className={`docs-sidebar-subsection-title docs-sidebar-item flex justify-between items-center w-full ${sub.items.some(i => i.id === activeTopic) ? "text-white" : ""}`}
+                      className={`docs-sidebar-subsection-title docs-sidebar-item flex justify-between items-center w-full ${sub.items.some(i => i.id === activeTopic) ? "text-[var(--color-app-primary)]" : ""}`}
                       onClick={() => toggleSubsection(sub.name)}
                     >
                       <span>{sub.name}</span>

@@ -12,10 +12,10 @@ import { CSS } from "@dnd-kit/utilities";
 import { runChallengeCircuit, getChallenges, getMyProgress } from "../../services/api";
 
 const GATES_DB = {
-  "H": { type: "H", label: "H", short: "H", color: "bg-blue-500/20 text-blue-400 border-blue-500" },
-  "X": { type: "X", label: "X", short: "X", color: "bg-red-500/20 text-red-400 border-red-500" },
-  "Z": { type: "Z", label: "Z", short: "Z", color: "bg-purple-500/20 text-purple-400 border-purple-500" },
-  "CX": { type: "CX", label: "CX", short: "CX", color: "bg-pink-500/20 text-pink-400 border-pink-500" },
+  "H": { type: "H", label: "H", short: "H", color: "bg-[var(--color-app-primary)]/12 text-[var(--color-app-primary)] border-[var(--color-app-primary)]/50" },
+  "X": { type: "X", label: "X", short: "X", color: "bg-[var(--color-app-error)]/12 text-[var(--color-app-error)] border-[var(--color-app-error)]/50" },
+  "Z": { type: "Z", label: "Z", short: "Z", color: "bg-[var(--color-app-accent)]/12 text-[var(--color-app-accent)] border-[var(--color-app-accent)]/50" },
+  "CX": { type: "CX", label: "CX", short: "CX", color: "bg-[var(--color-app-warning)]/12 text-[var(--color-app-warning)] border-[var(--color-app-warning)]/50" },
 };
 
 function DraggableGate({ gate }) {
@@ -35,7 +35,7 @@ function DraggableGate({ gate }) {
       style={style}
       {...listeners}
       {...attributes}
-      className={`h-12 w-12 flex items-center justify-center rounded-lg border-2 font-bold cursor-grab active:cursor-grabbing shadow-lg ${gate.color}`}
+      className={`h-12 w-12 flex items-center justify-center rounded-lg border font-mono font-bold cursor-grab active:cursor-grabbing ${gate.color}`}
     >
       {gate.label}
     </div>
@@ -49,7 +49,7 @@ function WireDroppable({ wireIndex, gates, onRemove, onUpdate, numQubits }) {
 
   return (
     <div className="flex items-center gap-4 w-full h-16 group relative">
-      <div className="font-mono text-xs font-bold text-[var(--color-app-text-muted)] w-12">
+      <div className="font-mono tabular-nums text-xs font-bold text-[var(--color-app-text-muted)] w-12">
         q[{wireIndex}]
       </div>
       
@@ -65,16 +65,16 @@ function WireDroppable({ wireIndex, gates, onRemove, onUpdate, numQubits }) {
           {gates.map((g, i) => (
             <div
               key={i}
-              className={`h-12 w-16 shrink-0 flex flex-col items-center justify-center rounded-lg border-2 hover:scale-105 transition-transform relative group/gate ${g.color}`}
+              className={`h-12 w-16 shrink-0 flex flex-col items-center justify-center rounded-lg border hover:scale-105 transition-transform relative group/gate ${g.color}`}
             >
               <div 
-                className="absolute top-0 right-0 -mt-2 -mr-2 bg-red-500 text-white rounded-full w-4 h-4 flex items-center justify-center text-[10px] opacity-0 group-hover/gate:opacity-100 cursor-pointer z-20"
+                className="absolute top-0 right-0 -mt-2 -mr-2 bg-[var(--color-app-error)] text-white rounded-full w-4 h-4 flex items-center justify-center text-[10px] opacity-0 group-hover/gate:opacity-100 cursor-pointer z-20"
                 onClick={(e) => { e.stopPropagation(); onRemove(wireIndex, i); }}
               >✕</div>
-              <span className="font-bold text-sm">{g.short || g.label}</span>
+              <span className="font-mono font-bold text-sm">{g.short || g.label}</span>
               {g.type === "CX" && (
                 <select 
-                  className="text-[10px] bg-black/40 mt-0.5 border border-pink-500/50 rounded px-1 outline-none text-pink-400 font-mono cursor-pointer"
+                  className="text-[10px] bg-[var(--color-app-surface)] mt-0.5 border border-[var(--color-app-warning)]/40 rounded px-1 outline-none text-[var(--color-app-warning)] font-mono tabular-nums cursor-pointer"
                   value={g.target !== undefined ? g.target : ((wireIndex + 1) % numQubits)}
                   onChange={(e) => onUpdate(wireIndex, i, { ...g, target: parseInt(e.target.value) })}
                 >
@@ -223,7 +223,7 @@ export default function CircuitChallengesPage() {
   if (error) {
     return (
       <div className="flex-1 flex items-center justify-center bg-[var(--color-app-base)] h-[calc(100vh-80px)]">
-        <div className="text-red-400 font-bold text-xl">{error}</div>
+        <div className="text-[var(--color-app-error)] font-bold text-xl">{error}</div>
       </div>
     );
   }
@@ -242,8 +242,8 @@ export default function CircuitChallengesPage() {
     <div className="flex flex-col bg-[var(--color-app-base)] text-[var(--color-app-text-main)] overflow-hidden font-sans w-full" style={{ height: "calc(100vh - 80px)" }}>
       <div className="flex items-center justify-between bg-[var(--color-app-surface)] px-8 py-4 border-b border-[var(--color-app-border)] shrink-0">
         <div>
-          <h1 className="text-sm font-bold flex items-center gap-3 text-[var(--color-app-text-main)]">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-[var(--color-app-primary)] to-[var(--color-app-primary-hover)]">
+          <h1 className="font-editorial text-lg font-bold flex items-center gap-3 text-[var(--color-app-text-main)]">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--color-app-primary)]">
               <span className="text-lg">📐</span>
             </div>
             Circuit Challenges
@@ -279,7 +279,7 @@ export default function CircuitChallengesPage() {
               className="h-full rounded-full transition-all"
               style={{
                 width: `${challenges.length ? (completedIds.size / challenges.length) * 100 : 0}%`,
-                background: "linear-gradient(90deg, var(--color-app-primary), var(--color-app-accent))",
+                background: "var(--color-app-primary)",
               }}
             />
           </div>
@@ -290,14 +290,14 @@ export default function CircuitChallengesPage() {
                 onClick={() => setActiveChallengeIdx(idx)}
                 className={`text-left p-3 rounded-xl border transition-all ${
                   activeChallengeIdx === idx
-                    ? "bg-[var(--color-app-primary)]/10 border-[var(--color-app-primary)] text-[var(--color-app-primary)] shadow-[0_0_15px_rgba(var(--color-app-primary-rgb),0.2)]"
-                    : "bg-[var(--color-app-base)] border-[var(--color-app-border)] text-[var(--color-app-text-light)] hover:border-[var(--color-app-border-light)]"
+                    ? "bg-[var(--color-app-primary)]/10 border-[var(--color-app-primary)] text-[var(--color-app-primary)]"
+                    : "bg-[var(--color-app-base)] border-[var(--color-app-border)] text-[var(--color-app-text-light)] hover:border-[var(--color-app-card-hover-border)]"
                 }`}
               >
                 <div className="font-bold text-sm flex items-center gap-2">
                   {ch.title}
                   {completedIds.has(ch._id) && (
-                    <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-green-500/15 text-green-500 border border-green-500/30">✓ Done</span>
+                    <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-[var(--color-app-success)]/12 text-[var(--color-app-success)] border border-[var(--color-app-success)]/30">✓ Done</span>
                   )}
                 </div>
                 <div className="text-xs mt-1 opacity-70">{ch.numQubits} Qubit{ch.numQubits > 1 ? 's' : ''}</div>
@@ -313,17 +313,17 @@ export default function CircuitChallengesPage() {
             <div className="p-8 flex-1 overflow-y-auto flex flex-col gap-8 min-w-0 custom-scrollbar">
               
               {/* Challenge Details Card */}
-              <div className="app-glass p-6 rounded-2xl border border-[var(--color-app-border)] shadow-xl relative min-w-0">
-                <h2 className="text-2xl font-bold text-[var(--color-app-text-main)] mb-2">{challenge.title}</h2>
+              <div className="bg-[var(--color-app-card-bg)] p-6 rounded-2xl border border-[var(--color-app-border)] relative min-w-0">
+                <h2 className="font-editorial text-2xl font-bold text-[var(--color-app-text-main)] mb-2">{challenge.title}</h2>
                 <p className="text-[var(--color-app-text-light)] mb-4">{challenge.desc}</p>
-                <div className="inline-flex flex-col bg-[var(--color-app-surface)] border border-[var(--color-app-border-light)] p-3 rounded-lg">
+                <div className="inline-flex flex-col bg-[var(--color-app-surface)] border border-[var(--color-app-border)] p-3 rounded-lg">
                   <span className="text-xs uppercase tracking-widest text-[var(--color-app-text-muted)] mb-1">Target State Goal</span>
-                  <span className="font-mono font-bold text-lg text-[var(--color-app-accent)]">{challenge.targetStr}</span>
+                  <span className="font-mono tabular-nums font-bold text-lg text-[var(--color-app-accent)]">{challenge.targetStr}</span>
                 </div>
               </div>
 
               {/* Gate Palette */}
-              <div className="app-glass p-4 rounded-xl border border-[var(--color-app-border)] flex items-center gap-4 flex-wrap shadow-md">
+              <div className="bg-[var(--color-app-card-bg)] p-4 rounded-xl border border-[var(--color-app-border)] flex items-center gap-4 flex-wrap">
                 <span className="text-xs font-bold uppercase tracking-widest text-[var(--color-app-text-muted)]">Available Gates:</span>
                 {challenge.allowedGates.map(gateKey => (
                   <DraggableGate key={gateKey} gate={GATES_DB[gateKey]} />
@@ -331,7 +331,7 @@ export default function CircuitChallengesPage() {
               </div>
 
               {/* Circuit Board */}
-              <div className="app-glass p-6 rounded-2xl border border-[var(--color-app-border)] shadow-xl flex flex-col min-h-[300px] min-w-0">
+              <div className="bg-[var(--color-app-card-bg)] p-6 rounded-2xl border border-[var(--color-app-border)] flex flex-col min-h-[300px] min-w-0">
                 <div className="flex justify-between items-center mb-6">
                   <h3 className="font-bold text-lg text-[var(--color-app-text-main)] flex items-center gap-2">
                     <span className="text-[var(--color-app-accent)]">⚡</span> Circuit Builder
@@ -368,8 +368,8 @@ export default function CircuitChallengesPage() {
                           exit={{ opacity: 0, x: 20 }}
                           className={`font-bold text-sm px-4 py-2 rounded-lg inline-block ${
                             feedback.type === 'success' 
-                              ? 'bg-green-500/20 text-green-400 border border-green-500/30' 
-                              : 'bg-red-500/20 text-red-400 border border-red-500/30'
+                              ? 'bg-[var(--color-app-success)]/12 text-[var(--color-app-success)] border border-[var(--color-app-success)]/30' 
+                              : 'bg-[var(--color-app-error)]/12 text-[var(--color-app-error)] border border-[var(--color-app-error)]/30'
                           }`}
                         >
                           {feedback.msg}
@@ -381,7 +381,7 @@ export default function CircuitChallengesPage() {
                   <button
                     onClick={handleRunChallenge}
                     disabled={runStatus === "running"}
-                    className="ml-4 px-8 py-3 rounded-xl bg-gradient-to-r from-[var(--color-app-primary)] to-[var(--color-app-primary-hover)] text-white font-bold tracking-wider hover:scale-105 transition-all shadow-[0_0_20px_rgba(var(--color-app-primary-rgb),0.4)] disabled:opacity-50 disabled:hover:scale-100 flex items-center gap-2"
+                    className="ml-4 px-8 py-3 rounded-xl bg-[var(--color-app-cta-bg)] text-[var(--color-app-cta-text)] font-bold tracking-wider hover:opacity-90 transition-all disabled:opacity-50 flex items-center gap-2"
                   >
                     {runStatus === "running" ? (
                       <>
@@ -401,7 +401,7 @@ export default function CircuitChallengesPage() {
 
             <DragOverlay dropAnimation={{ duration: 250, easing: 'cubic-bezier(0.18, 0.67, 0.6, 1.22)' }}>
               {activeDragItem ? (
-                <div className={`h-14 w-14 flex items-center justify-center rounded-xl border-2 font-bold shadow-2xl scale-110 rotate-3 ${activeDragItem.color} bg-black/80 backdrop-blur-md`}>
+                <div className={`h-14 w-14 flex items-center justify-center rounded-xl border font-mono font-bold scale-105 ${activeDragItem.color} bg-[var(--color-app-surface)]`}>
                   {activeDragItem.label}
                 </div>
               ) : null}

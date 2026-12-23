@@ -13,7 +13,7 @@ function ProgressStat({ label, value, total, color }) {
     <div>
       <div className="flex items-baseline justify-between mb-1.5">
         <span className="text-xs font-semibold" style={{ color: "var(--color-app-text-muted)" }}>{label}</span>
-        <span className="text-xs font-mono font-bold" style={{ color: "var(--color-app-text-main)" }}>{value}/{total}</span>
+        <span className="text-xs font-mono font-bold tabular-nums" style={{ color: "var(--color-app-text-main)" }}>{value}/{total}</span>
       </div>
       <div className="w-full h-1.5 rounded-full overflow-hidden" style={{ background: "var(--color-app-surface-hover)" }}>
         <div className="h-full rounded-full transition-all" style={{ width: `${pct}%`, background: color }} />
@@ -78,13 +78,13 @@ export default function DashboardPage() {
         >
           <div className="flex items-center justify-between">
             <div>
-              <div className="inline-flex items-center gap-2 rounded-full border px-4 py-1.5 mb-3" style={{ borderColor: "var(--color-app-accent)", background: "rgba(139,92,246,0.1)" }}>
+              <div className="inline-flex items-center gap-2 rounded-full border px-4 py-1.5 mb-3" style={{ borderColor: "var(--color-app-border)", background: "var(--color-app-surface)" }}>
                 <span className="app-pulse-dot" />
-                <span className="text-xs font-bold uppercase tracking-[0.15em]" style={{ color: "var(--color-app-accent)" }}>
+                <span className="text-xs font-bold uppercase tracking-[0.15em]" style={{ color: "var(--color-app-primary)" }}>
                   Welcome, {user?.name || user?.username || "User"}
                 </span>
               </div>
-              <h1 className="text-3xl font-extrabold tracking-tight" style={{ color: "var(--color-app-text-main)" }}>
+              <h1 className="font-editorial text-3xl font-bold tracking-tight" style={{ color: "var(--color-app-text-main)" }}>
                 Dashboard
               </h1>
               <p className="mt-1 text-sm" style={{ color: "var(--color-app-text-light)" }}>
@@ -93,10 +93,14 @@ export default function DashboardPage() {
             </div>
             {isAdmin && (
               <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
                 onClick={() => navigate("/admin/add-algorithm")}
-                className="rounded-lg bg-gradient-to-r from-green-500 to-emerald-600 px-5 py-2.5 text-xs font-bold text-white shadow-lg shadow-green-500/20 transition-all hover:shadow-green-500/30"
+                className="rounded-lg px-5 py-2.5 text-xs font-bold transition-all cursor-pointer hover:opacity-90"
+                style={{
+                  background: "var(--color-app-cta-bg)",
+                  color: "var(--color-app-cta-text)",
+                }}
               >
                 ➕ Add Algorithm
               </motion.button>
@@ -110,28 +114,29 @@ export default function DashboardPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.05, duration: 0.5 }}
-            className="mb-10 rounded-xl app-glass p-6"
+            className="mb-10 rounded-xl p-6"
+            style={{ background: "var(--color-app-card-bg)", border: "1px solid var(--color-app-card-border)" }}
           >
             <div className="flex items-center justify-between mb-5">
               <h2 className="text-sm font-bold" style={{ color: "var(--color-app-text-main)" }}>My Progress</h2>
               <button
                 onClick={() => openTutor("__RECOMMEND__")}
-                className="text-xs font-bold px-3 py-1.5 rounded-full transition-colors"
-                style={{ border: "1px solid var(--color-app-primary)", color: "var(--color-app-primary)" }}
+                className="text-xs font-bold px-3 py-1.5 rounded-full transition-colors cursor-pointer"
+                style={{ border: "1px solid var(--color-app-border)", background: "var(--color-app-surface)", color: "var(--color-app-primary)" }}
               >
                 ✨ What should I learn next?
               </button>
             </div>
             <div className="grid gap-6 sm:grid-cols-3">
-              <ProgressStat label="Courses Completed" value={progressSummary.coursesCompleted} total={progressSummary.totalCourses} color="linear-gradient(90deg, var(--color-app-primary), var(--color-app-accent))" />
-              <ProgressStat label="Challenges Solved" value={progressSummary.challengesCompleted} total={progressSummary.totalChallenges} color="linear-gradient(90deg, #22c55e, #16a34a)" />
+              <ProgressStat label="Courses Completed" value={progressSummary.coursesCompleted} total={progressSummary.totalCourses} color="var(--color-app-primary)" />
+              <ProgressStat label="Challenges Solved" value={progressSummary.challengesCompleted} total={progressSummary.totalChallenges} color="var(--color-app-success)" />
               <div>
                 <div className="flex items-baseline justify-between mb-1.5">
                   <span className="text-xs font-semibold" style={{ color: "var(--color-app-text-muted)" }}>Algorithms Explored</span>
-                  <span className="text-xs font-mono font-bold" style={{ color: "var(--color-app-text-main)" }}>{progressSummary.algorithmsRun}</span>
+                  <span className="text-xs font-mono font-bold tabular-nums" style={{ color: "var(--color-app-text-main)" }}>{progressSummary.algorithmsRun}</span>
                 </div>
                 <div className="w-full h-1.5 rounded-full overflow-hidden" style={{ background: "var(--color-app-surface-hover)" }}>
-                  <div className="h-full rounded-full" style={{ width: `${Math.min(100, progressSummary.algorithmsRun * 10)}%`, background: "linear-gradient(90deg, #f59e0b, #d97706)" }} />
+                  <div className="h-full rounded-full" style={{ width: `${Math.min(100, progressSummary.algorithmsRun * 10)}%`, background: "var(--color-app-warning)" }} />
                 </div>
               </div>
             </div>
@@ -145,7 +150,8 @@ export default function DashboardPage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1, duration: 0.5 }}
-          className="mb-10 rounded-xl app-glass p-6"
+          className="mb-10 rounded-xl p-6"
+          style={{ background: "var(--color-app-card-bg)", border: "1px solid var(--color-app-card-border)" }}
         >
           <h2 className="text-sm font-bold mb-4 flex items-center gap-2" style={{ color: "var(--color-app-text-main)" }}>
             <svg className="h-5 w-5" style={{ color: "var(--color-app-primary)" }} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
@@ -178,12 +184,12 @@ export default function DashboardPage() {
             </select>
 
             <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
               onClick={handleGoToAlgorithm}
               disabled={!selectedAlgo}
-              className="rounded-lg px-6 py-3 text-sm font-bold text-white shadow-lg disabled:opacity-40 disabled:cursor-not-allowed transition-all"
-              style={{ background: "linear-gradient(135deg, var(--color-app-primary), var(--color-app-primary-hover))" }}
+              className="rounded-lg px-6 py-3 text-sm font-bold disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer"
+              style={{ background: "var(--color-app-cta-bg)", color: "var(--color-app-cta-text)" }}
             >
               Go →
             </motion.button>
@@ -209,10 +215,11 @@ export default function DashboardPage() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.3 + i * 0.1, duration: 0.4 }}
-                whileHover={{ y: -4, boxShadow: "0 10px 30px rgba(0,0,0,0.15)" }}
+                whileHover={{ y: -2 }}
                 whileTap={{ scale: 0.98 }}
                 onClick={() => navigate(item.path)}
-                className="text-left p-5 rounded-xl app-glass app-card-hover cursor-pointer"
+                className="text-left p-5 rounded-xl app-card-hover cursor-pointer"
+                style={{ background: "var(--color-app-card-bg)", border: "1px solid var(--color-app-card-border)" }}
               >
                 <div className="text-2xl mb-2">{item.icon}</div>
                 <h3 className="text-sm font-bold" style={{ color: "var(--color-app-text-main)" }}>{item.label}</h3>
@@ -231,7 +238,7 @@ export default function DashboardPage() {
           transition={{ delay: 0.4, duration: 0.5 }}
           className="space-y-4 pb-10"
         >
-          <h2 className="text-sm font-bold" style={{ color: "var(--color-app-text-main)" }}>
+          <h2 className="text-sm font-bold tabular-nums" style={{ color: "var(--color-app-text-main)" }}>
             Algorithm Series ({sortedAlgorithms.length})
           </h2>
 
@@ -248,13 +255,14 @@ export default function DashboardPage() {
                   className="relative group"
                 >
                   <motion.button
-                    whileHover={{ y: -3 }}
+                    whileHover={{ y: -2 }}
                     onClick={() => navigate(`/algorithm/${algo.id}`)}
-                    className="text-left p-4 rounded-lg app-glass app-card-hover block w-full cursor-pointer"
+                    className="text-left p-4 rounded-lg app-card-hover block w-full cursor-pointer"
+                    style={{ background: "var(--color-app-card-bg)", border: "1px solid var(--color-app-card-border)" }}
                   >
                     <div className="flex items-center gap-3 mb-2">
                       <span
-                        className="flex items-center justify-center w-7 h-7 rounded-lg text-xs font-extrabold"
+                        className="flex items-center justify-center w-7 h-7 rounded-lg text-xs font-extrabold font-mono tabular-nums"
                         style={{ background: "var(--color-app-primary-glow)", color: "var(--color-app-primary)" }}
                       >
                         {i + 1}

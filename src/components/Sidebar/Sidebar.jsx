@@ -48,7 +48,7 @@ export default function Sidebar({ isOpen, onToggle, isMobile }) {
           animate={{ width: 240, opacity: 1, x: 0 }}
           exit={{ width: 0, opacity: 0, x: isMobile ? -50 : 0 }}
           transition={{ duration: 0.3, ease: "easeInOut" }}
-          className={`sidebar-container ${isMobile ? "fixed inset-y-0 left-0 z-50 shadow-2xl" : ""}`}
+          className={`sidebar-container ${isMobile ? "fixed inset-y-0 left-0 z-50" : ""}`}
         >
           <div className="sidebar-header">
             <span className="sidebar-title">Navigation</span>
@@ -78,14 +78,14 @@ export default function Sidebar({ isOpen, onToggle, isMobile }) {
               <NavLink
                 to="/admin"
                 onClick={isMobile ? onToggle : undefined}
-                className={({ isActive }) => `sidebar-link mt-4 !border-[var(--color-app-error)] !bg-[rgba(239,68,68,0.05)] ${isActive ? "active" : ""}`}
+                className={({ isActive }) => `sidebar-link mt-4 border-[var(--color-app-error)]/30 bg-[var(--color-app-error)]/5 ${isActive ? "active" : ""}`}
               >
                 <span className="sidebar-link-icon text-[var(--color-app-error)]">
                   <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                   </svg>
                 </span>
-                <span className="sidebar-link-text text-[var(--color-app-error)] font-bold">Admin Panel</span>
+                <span className="sidebar-link-text text-[var(--color-app-error)] font-semibold">Admin Panel</span>
               </NavLink>
             )}
           </nav>

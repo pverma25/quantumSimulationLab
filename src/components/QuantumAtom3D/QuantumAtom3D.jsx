@@ -22,16 +22,16 @@ function Nucleus() {
     <group ref={meshRef}>
       <Sphere args={[0.35, 32, 32]}>
         <meshStandardMaterial
-          color="#3b82f6"
-          emissive="#3b82f6"
-          emissiveIntensity={0.8}
-          roughness={0.2}
-          metalness={0.8}
+          color="#EA580C"
+          emissive="#C2410C"
+          emissiveIntensity={0.45}
+          roughness={0.3}
+          metalness={0.6}
         />
       </Sphere>
       {/* Inner glow */}
       <Sphere args={[0.45, 16, 16]}>
-        <meshBasicMaterial color="#3b82f6" transparent opacity={0.15} />
+        <meshBasicMaterial color="#EA580C" transparent opacity={0.12} />
       </Sphere>
     </group>
   );
@@ -71,9 +71,9 @@ function ElectronOrbit({ radius, speed, tilt, color }) {
       <Line
         points={orbitPoints}
         color={color}
-        lineWidth={0.5}
+        lineWidth={0.75}
         transparent
-        opacity={0.25}
+        opacity={0.32}
       />
       {/* Electron */}
       <group ref={electronRef}>
@@ -81,12 +81,12 @@ function ElectronOrbit({ radius, speed, tilt, color }) {
           <meshStandardMaterial
             color={color}
             emissive={color}
-            emissiveIntensity={1.5}
+            emissiveIntensity={0.85}
           />
         </Sphere>
         {/* Electron glow */}
         <Sphere args={[0.14, 8, 8]}>
-          <meshBasicMaterial color={color} transparent opacity={0.2} />
+          <meshBasicMaterial color={color} transparent opacity={0.15} />
         </Sphere>
       </group>
     </group>
@@ -105,9 +105,9 @@ function AtomScene() {
   return (
     <group ref={groupRef}>
       <Nucleus />
-      <ElectronOrbit radius={1.2} speed={1.5} tilt={[0.3, 0, 0]} color="#60a5fa" />
-      <ElectronOrbit radius={1.6} speed={1.0} tilt={[-0.5, 0.8, 0.3]} color="#a78bfa" />
-      <ElectronOrbit radius={2.0} speed={0.7} tilt={[0.8, -0.3, -0.5]} color="#38bdf8" />
+      <ElectronOrbit radius={1.2} speed={1.5} tilt={[0.3, 0, 0]} color="#EA580C" />
+      <ElectronOrbit radius={1.6} speed={1.0} tilt={[-0.5, 0.8, 0.3]} color="#F5E6D3" />
+      <ElectronOrbit radius={2.0} speed={0.7} tilt={[0.8, -0.3, -0.5]} color="#D97706" />
     </group>
   );
 }
@@ -120,9 +120,9 @@ export default function QuantumAtom3D({ className = "" }) {
         gl={{ alpha: true, antialias: true }}
         style={{ background: "transparent" }}
       >
-        <ambientLight intensity={0.3} />
-        <pointLight position={[5, 5, 5]} intensity={1} color="#3b82f6" />
-        <pointLight position={[-5, -3, 3]} intensity={0.5} color="#a78bfa" />
+        <ambientLight intensity={0.45} />
+        <pointLight position={[5, 5, 5]} intensity={1.1} color="#EA580C" />
+        <pointLight position={[-5, -3, 3]} intensity={0.7} color="#F5E6D3" />
         <AtomScene />
         <OrbitControls
           enableZoom={false}

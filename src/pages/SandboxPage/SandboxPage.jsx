@@ -516,8 +516,8 @@ export default function SandboxPage() {
         <header className="mb-6">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h1 className="text-xs font-extrabold text-[var(--color-app-text-main)] flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-[var(--color-app-accent)] to-[var(--color-app-accent-hover)]">
+              <h1 className="font-editorial text-lg font-bold text-[var(--color-app-text-main)] flex items-center gap-3">
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--color-app-primary)]">
                   <svg className="h-5 w-5 text-[var(--color-app-base)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
                   </svg>
@@ -534,7 +534,7 @@ export default function SandboxPage() {
               <button
                 onClick={runAllCells}
                 disabled={globalLoading}
-                className="rounded-lg bg-gradient-to-r from-[var(--color-app-primary)] to-[var(--color-app-primary-hover)] px-4 py-2 text-xs font-bold text-[var(--color-app-base)] hover:shadow-lg hover:shadow-[rgba(0,212,255,0.2)] transition-all disabled:opacity-50"
+                className="rounded-lg bg-[var(--color-app-cta-bg)] text-[var(--color-app-cta-text)] px-4 py-2 text-xs font-bold hover:opacity-90 transition-all disabled:opacity-50"
               >
                 ▶▶ Run All
               </button>
@@ -542,7 +542,7 @@ export default function SandboxPage() {
           </div>
 
           {/* Package Installer */}
-          <div className="mb-4 app-glass p-3 rounded-lg border border-[var(--color-app-border)]">
+          <div className="mb-4 bg-[var(--color-app-card-bg)] p-3 rounded-lg border border-[var(--color-app-border)]">
             <div className="flex items-center gap-3">
               <span className="text-xs font-bold text-[var(--color-app-text-main)] uppercase tracking-wider">
                 Dependencies
@@ -552,12 +552,12 @@ export default function SandboxPage() {
                 value={packages}
                 onChange={(e) => setPackages(e.target.value)}
                 placeholder="e.g. tensorflow, pytorch"
-                className="flex-1 rounded-md bg-[var(--color-app-surface)] px-3 py-1.5 text-xs text-[var(--color-app-text-main)] outline-none border border-[var(--color-app-border-light)] focus:border-[var(--color-app-primary)] transition"
+                className="flex-1 rounded-md bg-[var(--color-app-input-bg)] px-3 py-1.5 text-xs text-[var(--color-app-text-main)] outline-none border border-[var(--color-app-input-border)] focus:border-[var(--color-app-primary)] transition"
               />
               <button
                 onClick={handleInstallPackages}
                 disabled={!packages.trim() || installStatus?.status === "loading"}
-                className="rounded-md bg-[var(--color-app-surface-hover)] px-4 py-1.5 text-xs font-bold text-[var(--color-app-text-light)] hover:bg-[var(--color-app-primary)] hover:text-white transition-all disabled:opacity-50 border border-[var(--color-app-border-light)] hover:border-transparent flex items-center gap-2"
+                className="rounded-md bg-[var(--color-app-surface-hover)] px-4 py-1.5 text-xs font-bold text-[var(--color-app-text-light)] hover:bg-[var(--color-app-primary)] hover:text-white transition-all disabled:opacity-50 border border-[var(--color-app-border)] hover:border-transparent flex items-center gap-2"
               >
                 {installStatus?.status === "loading" && (
                   <svg className="h-3 w-3 animate-spin" viewBox="0 0 24 24" fill="none">
@@ -592,7 +592,7 @@ export default function SandboxPage() {
               <span className="font-semibold">Pre-installed:</span> qiskit, qiskit-aer, pennylane, cirq, numpy, scipy, pandas, matplotlib, scikit-learn, sympy, networkx
             </p>
             {showLogs && installStatus?.logs && (
-              <div className="mt-2 bg-[#0d1117] border border-[var(--color-app-border-light)] p-2 rounded text-[10px] font-mono text-[var(--color-app-text-main)] max-h-32 overflow-y-auto whitespace-pre-wrap">
+              <div className="mt-2 app-console p-2 text-[10px] font-mono max-h-32 overflow-y-auto whitespace-pre-wrap">
                 {installStatus.logs}
               </div>
             )}
@@ -601,7 +601,7 @@ export default function SandboxPage() {
           {/* Toolbar */}
           <div className="flex items-center gap-2 flex-wrap">
             {/* Templates */}
-            <div className="flex items-center gap-1 app-glass rounded-lg px-2 py-1.5">
+            <div className="flex items-center gap-1 bg-[var(--color-app-card-bg)] border border-[var(--color-app-border)] rounded-lg px-2 py-1.5">
               <span className="text-xs uppercase tracking-wider text-[var(--color-app-text-muted)] mr-1 font-bold">Templates:</span>
               {Object.entries(TEMPLATES).map(([key, tmpl]) => (
                 <button
@@ -704,11 +704,11 @@ function CellBlock({ cell, index, onCodeChange, onRun, onAddBelow, onRemove, can
   };
 
   return (
-    <div className="app-glass rounded-lg overflow-hidden group">
+    <div className="bg-[var(--color-app-card-bg)] border border-[var(--color-app-border)] rounded-lg overflow-hidden group">
       {/* Cell Header */}
       <div className="flex items-center justify-between px-4 py-2 bg-[var(--color-app-surface-hover)]/50 border-b border-[var(--color-app-border)]">
         <div className="flex items-center gap-2">
-          <span className="text-xs font-mono font-bold text-[var(--color-app-text-muted)]">
+          <span className="text-xs font-mono tabular-nums font-bold text-[var(--color-app-text-muted)]">
             [{index + 1}]
           </span>
           <span className="text-xs text-[var(--color-app-text-muted)]">
@@ -744,7 +744,7 @@ function CellBlock({ cell, index, onCodeChange, onRun, onAddBelow, onRemove, can
           {canRemove && (
             <button
               onClick={onRemove}
-              className="rounded-md px-2 py-1 text-xs text-[var(--color-app-text-muted)] hover:text-[var(--color-app-error)] hover:bg-red-500/10 transition"
+              className="rounded-md px-2 py-1 text-xs text-[var(--color-app-text-muted)] hover:text-[var(--color-app-error)] hover:bg-[var(--color-app-error)]/10 transition"
               title="Delete cell"
             >
               ✕
@@ -756,16 +756,16 @@ function CellBlock({ cell, index, onCodeChange, onRun, onAddBelow, onRemove, can
       {/* Code Editor */}
       <div className="relative flex">
         {/* Line numbers */}
-        <div className="flex flex-col items-end py-3 px-2 bg-[rgba(6,13,24,0.6)] select-none border-r border-[var(--color-app-border)] min-w-[2.5rem]">
+        <div className="flex flex-col items-end py-3 px-2 bg-[#110F0D] select-none border-r border-[#292524] min-w-[2.5rem]">
           {Array.from({ length: lineCount }, (_, i) => (
-            <span key={i} className="text-xs font-mono text-[var(--color-app-text-muted)] opacity-40 leading-[1.6]">
+            <span key={i} className="text-xs font-mono tabular-nums text-[var(--color-app-text-muted)] opacity-40 leading-[1.6]">
               {i + 1}
             </span>
           ))}
         </div>
 
         {/* Editor */}
-        <div className="flex-1 bg-[#1d1f21] p-0" style={{ fontSize: "14px", minHeight: "120px" }}>
+        <div className="flex-1 bg-[#141210] p-0" style={{ fontSize: "14px", minHeight: "120px" }}>
           <Editor
             value={cell.code}
             onValueChange={code => onCodeChange(code)}
@@ -785,10 +785,10 @@ function CellBlock({ cell, index, onCodeChange, onRun, onAddBelow, onRemove, can
 
       {/* Output Area */}
       {cell.outputs && (
-        <div className="border-t border-[var(--color-app-border)] bg-[rgba(6,13,24,0.4)]">
+        <div className="border-t border-[var(--color-app-border)] bg-[#110F0D]">
           {/* Error */}
           {cell.outputs.error && (
-            <div className="px-4 py-3 text-xs font-mono text-[var(--color-app-error)] bg-red-500/5">
+            <div className="px-4 py-3 text-xs font-mono text-[var(--color-app-error)] bg-[var(--color-app-error)]/10">
               <span className="font-bold">Error: </span>
               {cell.outputs.error}
             </div>
@@ -820,7 +820,7 @@ function CellBlock({ cell, index, onCodeChange, onRun, onAddBelow, onRemove, can
                       alt={`Output ${i + 1}`}
                       className="max-w-full h-auto rounded transition-transform duration-200 group-hover:scale-[1.02]"
                     />
-                    <p className="mt-2 text-[10px] text-gray-400 group-hover:text-gray-600 transition-colors">
+                    <p className="mt-2 text-[10px] text-[var(--color-app-text-muted)] group-hover:text-[var(--color-app-text-main)] transition-colors">
                       Click image to expand
                     </p>
                   </div>

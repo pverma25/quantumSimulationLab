@@ -112,22 +112,22 @@ export default function AdminChallengesManager() {
   };
 
   return (
-    <div className="space-y-6 relative">
-      <div className="flex items-center justify-between">
+    <div className="space-y-6 relative p-6 sm:p-8 max-w-6xl mx-auto">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[var(--color-app-border)]">
         <div>
-          <h2 className="text-xl font-bold text-[var(--color-app-text-main)]">Quantum Challenges</h2>
-          <p className="text-sm text-[var(--color-app-text-muted)]">Manage the challenges displayed in the Playground.</p>
+          <h2 className="font-serif text-3xl font-semibold tracking-tight text-[var(--color-app-text-main)]">Quantum Challenges</h2>
+          <p className="text-sm text-[var(--color-app-text-muted)] mt-1">Manage the challenges displayed in the Playground.</p>
         </div>
         <div className="flex gap-3">
           <button 
             onClick={fetchChallenges}
-            className="px-4 py-2 rounded-lg bg-[var(--color-app-surface)] border border-[var(--color-app-border)] text-[var(--color-app-text-main)] font-semibold hover:bg-[var(--color-app-border)] transition-colors"
+            className="px-4 py-2 rounded-lg bg-[var(--color-app-surface)] border border-[var(--color-app-border)] text-sm text-[var(--color-app-text-main)] font-medium hover:bg-[var(--color-app-surface-hover)] transition-colors duration-200"
           >
             Refresh
           </button>
           <button 
             onClick={openCreateModal}
-            className="px-4 py-2 rounded-lg bg-[var(--color-app-primary)] text-white font-bold hover:bg-[var(--color-app-primary-hover)] transition-colors shadow-lg shadow-blue-500/20"
+            className="px-4 py-2 rounded-lg bg-[var(--color-app-cta-bg)] text-[var(--color-app-cta-text)] text-sm font-semibold hover:bg-[var(--color-app-cta-hover)] transition-colors duration-200"
           >
             + New Challenge
           </button>
@@ -137,35 +137,35 @@ export default function AdminChallengesManager() {
       {loading ? (
         <div className="text-center py-12 text-[var(--color-app-text-muted)]">Loading challenges...</div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {challenges.map((ch) => (
-            <div key={ch._id} className="app-glass p-5 rounded-xl border border-[var(--color-app-border)] shadow-sm flex flex-col justify-between">
+            <div key={ch._id} className="bg-[var(--color-app-surface)] p-5 rounded-xl border border-[var(--color-app-border)] hover:border-[var(--color-app-card-hover-border)] transition-colors duration-200 flex flex-col justify-between">
               <div>
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-mono px-2 py-1 bg-[var(--color-app-surface)] border border-[var(--color-app-border-light)] rounded-md text-[var(--color-app-text-muted)]">
+                <div className="flex items-center justify-between mb-3">
+                  <span className="text-xs font-mono tabular-nums px-2.5 py-1 bg-[var(--color-app-base)] border border-[var(--color-app-border)] rounded-md text-[var(--color-app-text-muted)]">
                     Order: {ch.order}
                   </span>
-                  <span className="text-xs font-bold px-2 py-1 bg-purple-500/20 text-purple-400 rounded-md">
+                  <span className="text-xs font-semibold tabular-nums px-2.5 py-1 border border-[var(--color-app-border)] bg-[var(--color-app-base)] text-[var(--color-app-primary)] rounded-md">
                     {ch.numQubits} Qubit{ch.numQubits > 1 ? 's' : ''}
                   </span>
                 </div>
-                <h3 className="font-bold text-[var(--color-app-text-main)] text-lg mb-1">{ch.title}</h3>
-                <p className="text-xs text-[var(--color-app-text-light)] mb-4 line-clamp-2" title={ch.desc}>{ch.desc}</p>
-                <div className="mb-4">
-                  <div className="text-xs text-[var(--color-app-text-muted)]">Target:</div>
+                <h3 className="font-bold text-[var(--color-app-text-main)] text-base mb-1.5">{ch.title}</h3>
+                <p className="text-xs text-[var(--color-app-text-muted)] mb-4 line-clamp-2 leading-relaxed" title={ch.desc}>{ch.desc}</p>
+                <div className="mb-4 p-2.5 rounded-lg bg-[var(--color-app-base)] border border-[var(--color-app-border-light)]">
+                  <div className="text-[11px] uppercase tracking-wider font-semibold text-[var(--color-app-text-light)] mb-0.5">Target:</div>
                   <div className="text-sm font-mono text-[var(--color-app-text-main)]">{ch.targetStr}</div>
                 </div>
               </div>
               <div className="flex justify-between items-center border-t border-[var(--color-app-border-light)] pt-3">
                 <button 
                   onClick={() => handleDelete(ch._id)}
-                  className="text-xs px-3 py-1.5 rounded-lg border border-red-500/30 text-red-400 font-semibold hover:bg-red-500 hover:text-white transition-colors"
+                  className="text-xs px-3 py-1.5 rounded-lg border border-[var(--color-app-border)] text-[var(--color-app-error)] font-semibold hover:border-[var(--color-app-error)] transition-colors duration-200"
                 >
                   Delete
                 </button>
                 <button 
                   onClick={() => openEditModal(ch)}
-                  className="text-xs px-3 py-1.5 rounded-lg border border-[var(--color-app-primary)] text-[var(--color-app-primary)] font-semibold hover:bg-[var(--color-app-primary)] hover:text-white transition-colors"
+                  className="text-xs px-3 py-1.5 rounded-lg border border-[var(--color-app-border)] text-[var(--color-app-text-main)] font-semibold hover:border-[var(--color-app-primary)] hover:text-[var(--color-app-primary)] transition-colors duration-200"
                 >
                   Edit
                 </button>
@@ -177,32 +177,32 @@ export default function AdminChallengesManager() {
 
       {/* Create / Edit Modal */}
       {(isCreating || editingChallenge) && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-          <div className="bg-[var(--color-app-base)] border border-[var(--color-app-border)] rounded-2xl w-full max-w-2xl shadow-2xl flex flex-col max-h-[90vh]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+          <div className="bg-[var(--color-app-surface)] border border-[var(--color-app-border)] rounded-xl w-full max-w-2xl flex flex-col max-h-[90vh]">
             <div className="flex justify-between items-center p-5 border-b border-[var(--color-app-border)]">
-              <h2 className="text-xl font-bold text-[var(--color-app-text-main)]">
+              <h2 className="font-serif text-xl font-semibold text-[var(--color-app-text-main)]">
                 {isCreating ? "Create New Challenge" : "Edit Challenge"}
               </h2>
-              <button onClick={closeModal} className="text-[var(--color-app-text-muted)] hover:text-white text-xl">✕</button>
+              <button onClick={closeModal} className="text-[var(--color-app-text-muted)] hover:text-[var(--color-app-text-main)] text-lg transition-colors duration-200">✕</button>
             </div>
             
             <div className="p-5 overflow-y-auto">
               <form onSubmit={handleCreateOrUpdate} className="space-y-4">
                 <div className="grid grid-cols-4 gap-4">
                   <div className="col-span-3 space-y-1">
-                    <label className="text-xs font-semibold text-[var(--color-app-text-light)]">Title</label>
+                    <label className="text-xs font-semibold uppercase tracking-wider text-[var(--color-app-text-muted)]">Title</label>
                     <input
-                      className="w-full bg-[var(--color-app-surface)] border border-[var(--color-app-border)] rounded-lg p-2 text-sm text-[var(--color-app-text-main)] outline-none focus:border-[var(--color-app-primary)]"
+                      className="w-full bg-[var(--color-app-input-bg)] border border-[var(--color-app-input-border)] rounded-lg p-2.5 text-sm text-[var(--color-app-text-main)] outline-none focus:border-[var(--color-app-primary)] transition-colors duration-200"
                       value={formData.title}
                       onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                       required
                     />
                   </div>
                   <div className="col-span-1 space-y-1">
-                    <label className="text-xs font-semibold text-[var(--color-app-text-light)]">Order</label>
+                    <label className="text-xs font-semibold uppercase tracking-wider text-[var(--color-app-text-muted)]">Order</label>
                     <input
                       type="number"
-                      className="w-full bg-[var(--color-app-surface)] border border-[var(--color-app-border)] rounded-lg p-2 text-sm text-[var(--color-app-text-main)] outline-none focus:border-[var(--color-app-primary)]"
+                      className="w-full bg-[var(--color-app-input-bg)] border border-[var(--color-app-input-border)] rounded-lg p-2.5 text-sm font-mono tabular-nums text-[var(--color-app-text-main)] outline-none focus:border-[var(--color-app-primary)] transition-colors duration-200"
                       value={formData.order}
                       onChange={(e) => setFormData({ ...formData, order: e.target.value })}
                     />
@@ -210,30 +210,30 @@ export default function AdminChallengesManager() {
                 </div>
                 
                 <div className="space-y-1">
-                  <label className="text-xs font-semibold text-[var(--color-app-text-light)]">Description</label>
+                  <label className="text-xs font-semibold uppercase tracking-wider text-[var(--color-app-text-muted)]">Description</label>
                   <textarea
                     value={formData.desc}
                     onChange={(e) => setFormData({ ...formData, desc: e.target.value })}
-                    className="w-full bg-[var(--color-app-surface)] border border-[var(--color-app-border)] rounded-lg p-3 text-sm text-[var(--color-app-text-main)] outline-none focus:border-[var(--color-app-primary)] min-h-[80px]"
+                    className="w-full bg-[var(--color-app-input-bg)] border border-[var(--color-app-input-border)] rounded-lg p-3 text-sm text-[var(--color-app-text-main)] outline-none focus:border-[var(--color-app-primary)] min-h-[80px] transition-colors duration-200"
                     required
                   />
                 </div>
 
                 <div className="grid grid-cols-3 gap-4">
                   <div className="space-y-1">
-                    <label className="text-xs font-semibold text-[var(--color-app-text-light)]">Num Qubits</label>
+                    <label className="text-xs font-semibold uppercase tracking-wider text-[var(--color-app-text-muted)]">Num Qubits</label>
                     <input
                       type="number" min="1" max="5"
-                      className="w-full bg-[var(--color-app-surface)] border border-[var(--color-app-border)] rounded-lg p-2 text-sm text-[var(--color-app-text-main)] outline-none focus:border-[var(--color-app-primary)]"
+                      className="w-full bg-[var(--color-app-input-bg)] border border-[var(--color-app-input-border)] rounded-lg p-2.5 text-sm font-mono tabular-nums text-[var(--color-app-text-main)] outline-none focus:border-[var(--color-app-primary)] transition-colors duration-200"
                       value={formData.numQubits}
                       onChange={(e) => setFormData({ ...formData, numQubits: e.target.value })}
                       required
                     />
                   </div>
                   <div className="col-span-2 space-y-1">
-                    <label className="text-xs font-semibold text-[var(--color-app-text-light)]">Allowed Gates (comma sep)</label>
+                    <label className="text-xs font-semibold uppercase tracking-wider text-[var(--color-app-text-muted)]">Allowed Gates (comma sep)</label>
                     <input
-                      className="w-full bg-[var(--color-app-surface)] border border-[var(--color-app-border)] rounded-lg p-2 text-sm text-[var(--color-app-text-main)] outline-none focus:border-[var(--color-app-primary)]"
+                      className="w-full bg-[var(--color-app-input-bg)] border border-[var(--color-app-input-border)] rounded-lg p-2.5 text-sm font-mono text-[var(--color-app-text-main)] outline-none focus:border-[var(--color-app-primary)] transition-colors duration-200"
                       value={formData.allowedGates}
                       onChange={(e) => setFormData({ ...formData, allowedGates: e.target.value })}
                     />
@@ -242,9 +242,9 @@ export default function AdminChallengesManager() {
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1">
-                    <label className="text-xs font-semibold text-[var(--color-app-text-light)]">Target String (UI)</label>
+                    <label className="text-xs font-semibold uppercase tracking-wider text-[var(--color-app-text-muted)]">Target String (UI)</label>
                     <input
-                      className="w-full bg-[var(--color-app-surface)] border border-[var(--color-app-border)] rounded-lg p-2 text-sm text-[var(--color-app-text-main)] outline-none focus:border-[var(--color-app-primary)]"
+                      className="w-full bg-[var(--color-app-input-bg)] border border-[var(--color-app-input-border)] rounded-lg p-2.5 text-sm font-mono text-[var(--color-app-text-main)] outline-none focus:border-[var(--color-app-primary)] transition-colors duration-200"
                       value={formData.targetStr}
                       placeholder="e.g. |1⟩"
                       onChange={(e) => setFormData({ ...formData, targetStr: e.target.value })}
@@ -252,9 +252,9 @@ export default function AdminChallengesManager() {
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-xs font-semibold text-[var(--color-app-text-light)]">Target State Array (JSON)</label>
+                    <label className="text-xs font-semibold uppercase tracking-wider text-[var(--color-app-text-muted)]">Target State Array (JSON)</label>
                     <input
-                      className="w-full font-mono bg-[var(--color-app-surface)] border border-[var(--color-app-border)] rounded-lg p-2 text-sm text-[var(--color-app-text-main)] outline-none focus:border-[var(--color-app-primary)]"
+                      className="w-full font-mono bg-[var(--color-app-input-bg)] border border-[var(--color-app-input-border)] rounded-lg p-2.5 text-sm text-[var(--color-app-text-main)] outline-none focus:border-[var(--color-app-primary)] transition-colors duration-200"
                       value={formData.targetState}
                       placeholder="[0, 1]"
                       onChange={(e) => setFormData({ ...formData, targetState: e.target.value })}
@@ -267,13 +267,13 @@ export default function AdminChallengesManager() {
                   <button 
                     type="button" 
                     onClick={closeModal}
-                    className="px-4 py-2 rounded-lg text-sm font-semibold text-[var(--color-app-text-muted)] hover:text-white"
+                    className="px-4 py-2 rounded-lg border border-[var(--color-app-border)] text-sm font-medium text-[var(--color-app-text-main)] hover:bg-[var(--color-app-surface-hover)] transition-colors duration-200"
                   >
                     Cancel
                   </button>
                   <button 
                     type="submit" 
-                    className="px-4 py-2 rounded-lg text-sm font-bold bg-[var(--color-app-primary)] text-white hover:bg-[var(--color-app-primary-hover)] transition-colors shadow-lg shadow-blue-500/20"
+                    className="px-5 py-2 rounded-lg text-sm font-semibold bg-[var(--color-app-cta-bg)] text-[var(--color-app-cta-text)] hover:bg-[var(--color-app-cta-hover)] transition-colors duration-200"
                   >
                     {isCreating ? "Create Challenge" : "Save Changes"}
                   </button>

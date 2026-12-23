@@ -43,9 +43,9 @@ export default function CoursesPage() {
           <motion.h1
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="text-4xl md:text-5xl font-extrabold text-[var(--color-app-text-main)] mb-6"
+            className="font-editorial text-4xl md:text-5xl font-bold text-[var(--color-app-text-main)] mb-6"
           >
-            Free Quantum <span className="text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-emerald-600">Courses & Lectures</span>
+            Free Quantum <span className="text-[var(--color-app-primary)]">Courses & Lectures</span>
           </motion.h1>
           <motion.p 
             initial={{ opacity: 0, y: 20 }}
@@ -69,7 +69,7 @@ export default function CoursesPage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.1 }}
                 key={course._id} 
-                className="app-glass rounded-2xl border border-[var(--color-app-border)] hover:border-[var(--color-app-primary)] transition-all overflow-hidden flex flex-col group"
+                className="rounded-2xl border border-[var(--color-app-card-border)] bg-[var(--color-app-card-bg)] hover:border-[var(--color-app-card-hover-border)] app-card-hover transition-all overflow-hidden flex flex-col group"
               >
                 <div className="relative">
                   {course.thumbnail ? (
@@ -77,7 +77,7 @@ export default function CoursesPage() {
                       <img src={course.thumbnail} alt={course.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                     </div>
                   ) : (
-                    <div className="h-48 bg-gradient-to-br from-green-500/20 to-emerald-600/20 flex items-center justify-center">
+                    <div className="h-48 bg-[var(--color-app-surface-alt)] border-b border-[var(--color-app-border)] flex items-center justify-center">
                       <span className="text-4xl">🎓</span>
                     </div>
                   )}
@@ -87,13 +87,13 @@ export default function CoursesPage() {
                   <h3 className="text-xl font-bold text-[var(--color-app-text-main)] mb-2 line-clamp-2">{course.title}</h3>
                   <p className="text-sm text-[var(--color-app-text-muted)] mb-4 line-clamp-3 flex-1">{course.description}</p>
                   <div className="flex justify-between items-center mt-4 pt-4 border-t border-[var(--color-app-border)]">
-                    <div className="text-xs font-semibold text-[var(--color-app-text-muted)]">
+                    <div className="text-xs font-semibold text-[var(--color-app-text-muted)] tabular-nums">
                       👨‍🏫 {course.instructor || "Admin"} <br />
                       📺 {course.lectures?.length || 0} Lectures
                     </div>
                     <Link 
                       to={`/courses/${course._id}`}
-                      className="px-4 py-2 bg-[var(--color-app-primary)] text-white text-sm font-semibold rounded-lg hover:bg-opacity-90 transition-colors"
+                      className="px-4 py-2 bg-[var(--color-app-cta-bg)] text-[var(--color-app-cta-text)] text-sm font-bold rounded-lg hover:opacity-90 transition-opacity"
                     >
                       Start Learning
                     </Link>

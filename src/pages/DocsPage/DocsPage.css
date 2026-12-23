@@ -72,11 +72,12 @@
 }
 
 .docs-sidebar-section-title {
+  font-family: var(--font-mono);
   font-size: 0.65rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.12em;
-  color: var(--color-app-accent);
+  color: var(--color-app-text-light);
   padding: 0.25rem 0.5rem;
   margin-bottom: 0.35rem;
 }
@@ -138,24 +139,28 @@
 }
 
 .docs-article-title {
-  font-size: 2rem;
-  font-weight: 800;
+  font-family: var(--font-serif);
+  font-size: 2.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   color: var(--color-app-text-main);
   margin-bottom: 2rem;
   padding-bottom: 1rem;
-  border-bottom: 2px solid var(--color-app-border);
+  border-bottom: 1px solid var(--color-app-border);
 }
 
 .docs-h3 {
-  font-size: 1.2rem;
+  font-family: var(--font-serif);
+  font-size: 1.3rem;
   font-weight: 700;
+  letter-spacing: -0.01em;
   color: var(--color-app-text-main);
   margin: 2rem 0 0.75rem;
 }
 
 .docs-paragraph {
-  font-size: 0.92rem;
-  line-height: 1.8;
+  font-size: 0.96rem;
+  line-height: 1.85;
   color: var(--color-app-text-muted);
   margin-bottom: 1rem;
 }
@@ -226,7 +231,7 @@
 
 .docs-code-pre {
   padding: 1.25rem;
-  background: #0f172a;
+  background: #141210;
   overflow-x: auto;
   margin: 0;
 }
@@ -234,7 +239,7 @@
   font-family: var(--font-mono);
   font-size: 0.82rem;
   line-height: 1.7;
-  color: #e2e8f0;
+  color: #F5F4F0;
 }
 
 .docs-nav-bottom {
@@ -252,20 +257,19 @@
   flex-direction: column;
   padding: 1rem 1.5rem;
   border-radius: 8px;
-  border: 1px solid var(--color-app-border);
-  background: var(--color-app-surface);
+  border: 1px solid var(--color-app-card-border);
+  background: var(--color-app-card-bg);
   color: var(--color-app-text-main);
   text-decoration: none;
-  transition: all 0.2s ease;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
   cursor: pointer;
   max-width: 45%;
   flex: 1;
 }
 
 .docs-nav-btn:hover {
-  border-color: var(--color-app-primary);
-  background: var(--color-app-surface-hover);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  border-color: var(--color-app-card-hover-border);
+  background: var(--color-app-card-hover-bg);
 }
 
 .docs-nav-btn.next {

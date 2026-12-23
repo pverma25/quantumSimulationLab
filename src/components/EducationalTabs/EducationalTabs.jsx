@@ -148,7 +148,7 @@ export default function EducationalTabs({ algorithmId }) {
   if (loading) {
     return (
       <div className="mb-10 app-glass rounded-xl h-64 flex items-center justify-center">
-        <span className="text-[var(--color-app-text-muted)] animate-pulse">Loading content...</span>
+        <span className="text-[var(--color-app-text-muted)]">Loading content...</span>
       </div>
     );
   }
@@ -156,9 +156,9 @@ export default function EducationalTabs({ algorithmId }) {
   if (!content) return null;
 
   return (
-    <div className="mb-10 app-glass rounded-xl overflow-hidden shadow-lg bg-[var(--color-app-surface)]/70 relative">
+    <div className="mb-10 app-glass rounded-xl overflow-hidden bg-[var(--color-app-card-bg)] border border-[var(--color-app-card-border)] relative">
       {/* Header Tabs */}
-      <div className="flex items-center justify-between border-b border-[var(--color-app-border)] bg-black/20 pr-4">
+      <div className="flex items-center justify-between border-b border-[var(--color-app-border)] bg-[var(--color-app-surface-hover)]/60 pr-4">
         <div className="flex overflow-x-auto custom-scrollbar">
           {TABS.map((tab) => {
           const isActive = activeTab === tab.id;
@@ -184,7 +184,7 @@ export default function EducationalTabs({ algorithmId }) {
         {isAdmin && !isEditing && (
           <button
             onClick={handleEdit}
-            className="ml-4 whitespace-nowrap rounded-lg bg-blue-500/20 px-4 py-1.5 text-xs font-bold text-blue-400 hover:bg-blue-500/30 transition-colors border border-blue-500/30"
+            className="ml-4 whitespace-nowrap rounded-lg bg-[var(--color-app-primary)]/10 px-4 py-1.5 text-xs font-bold text-[var(--color-app-primary)] hover:bg-[var(--color-app-primary)]/20 transition-colors border border-[var(--color-app-primary)]/30"
           >
             ✏️ Edit Tab
           </button>
@@ -202,14 +202,14 @@ export default function EducationalTabs({ algorithmId }) {
               exit={{ opacity: 0 }}
               className="flex flex-col gap-4 h-full"
             >
-              <div className="flex justify-between items-center text-xs text-yellow-400 font-bold bg-yellow-400/10 px-3 py-2 rounded">
+              <div className="flex justify-between items-center text-xs text-[var(--color-app-warning)] font-bold bg-[var(--color-app-warning)]/10 border border-[var(--color-app-warning)]/25 px-3 py-2 rounded-lg">
                 <span>Editing HTML/LaTeX for: {TABS.find((t) => t.id === activeTab).label}</span>
                 <div className="flex gap-2 items-center">
                   <button onClick={() => setIsEditing(false)} className="text-[var(--color-app-text-muted)] hover:text-[var(--color-app-text-main)]">Cancel</button>
                   <button 
                     onClick={handleSave} 
                     disabled={saving}
-                    className="bg-green-500/20 text-green-400 px-3 py-1 rounded border border-green-500/30 hover:bg-green-500/30 disabled:opacity-50"
+                    className="bg-[var(--color-app-success)]/15 text-[var(--color-app-success)] px-3 py-1 rounded border border-[var(--color-app-success)]/30 hover:bg-[var(--color-app-success)]/25 disabled:opacity-50"
                   >
                     {saving ? "Saving..." : "Save Changes"}
                   </button>
@@ -234,7 +234,7 @@ export default function EducationalTabs({ algorithmId }) {
               transition={{ duration: 0.2 }}
             >
               {activeTab === "code" ? (
-                <div className="rounded-none overflow-hidden bg-[#161616] border border-[#333333] shadow-inner relative mt-6 mb-6">
+                <div className="rounded-lg overflow-hidden bg-[#141210] border border-[#292524] relative mt-6 mb-6">
                   <button 
                     onClick={(e) => {
                       const codeText = content.code || "# Code implementation not available yet for this algorithm.\\n# Check the Sandbox to write your own!";
@@ -243,15 +243,15 @@ export default function EducationalTabs({ algorithmId }) {
                       const copyIcon = `<svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>`;
                       const checkIcon = `<svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M5 13l4 4L19 7"></path></svg>`;
                       btn.innerHTML = checkIcon;
-                      btn.classList.add('!text-[#4ade80]');
-                      setTimeout(() => { btn.innerHTML = copyIcon; btn.classList.remove('!text-[#4ade80]'); }, 2000);
+                      btn.classList.add('!text-[#22C55E]');
+                      setTimeout(() => { btn.innerHTML = copyIcon; btn.classList.remove('!text-[#22C55E]'); }, 2000);
                     }}
-                    className="absolute top-3 right-3 text-[#8c8c8c] hover:text-white bg-transparent hover:bg-white/10 p-1.5 rounded flex items-center justify-center transition-all z-10"
+                    className="absolute top-3 right-3 text-[#A8A29E] hover:text-[#F5F4F0] bg-transparent hover:bg-white/10 p-1.5 rounded flex items-center justify-center transition-all z-10"
                     title="Copy to clipboard"
                   >
                     <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
                   </button>
-                  <pre className="!m-0 !p-5 !pr-12 !bg-transparent text-[#f4f4f4] text-[0.85rem] font-mono whitespace-pre-wrap">
+                  <pre className="!m-0 !p-5 !pr-12 !bg-transparent text-[#F5F4F0] text-[0.85rem] font-mono whitespace-pre-wrap">
                     <code className="language-python">
                       {content.code || "# Code implementation not available yet for this algorithm.\n# Check the Sandbox to write your own!"}
                     </code>
@@ -278,7 +278,7 @@ export default function EducationalTabs({ algorithmId }) {
                   )}
                   {activeTab === "description" && content.limitations?.length > 0 && (
                     <div className="mt-8">
-                      <h4 className="font-bold mb-3 text-red-400 uppercase tracking-widest text-xs">Limitations</h4>
+                      <h4 className="font-bold mb-3 text-[var(--color-app-error)] uppercase tracking-widest text-xs">Limitations</h4>
                       <ul className="list-disc pl-5 space-y-2 text-[var(--color-app-text-main)]">
                         {content.limitations.map((lim, idx) => (
                           <li key={idx}>{lim}</li>
@@ -299,7 +299,7 @@ export default function EducationalTabs({ algorithmId }) {
         >
           <img 
             src={expandedImage} 
-            className="max-w-full max-h-full object-contain rounded-lg shadow-2xl border border-white/20 bg-black" 
+            className="max-w-full max-h-full object-contain rounded-lg border border-[var(--color-app-border)] bg-[var(--color-app-surface)]" 
             alt="Expanded view" 
           />
           <button 

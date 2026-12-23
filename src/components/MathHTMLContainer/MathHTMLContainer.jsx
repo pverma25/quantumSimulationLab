@@ -108,14 +108,14 @@ export default function MathHTMLContainer({ html, onImageClick }) {
           background: rgba(255, 255, 255, 0.1);
         }
         .code-copy-btn.copied {
-          color: #4ade80; /* green-400 */
+          color: #22C55E;
         }
         /* Ensure standard padding for pre so button doesn't overlap text */
         .math-html-content pre {
-          background-color: #161616 !important;
-          color: #f4f4f4 !important;
-          border-radius: 0 !important;
-          border: 1px solid #333333 !important;
+          background-color: #141210 !important;
+          color: #F5F4F0 !important;
+          border-radius: 0.5rem !important;
+          border: 1px solid #292524 !important;
           padding: 1.25rem !important;
           padding-right: 3rem !important;
           font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace !important;

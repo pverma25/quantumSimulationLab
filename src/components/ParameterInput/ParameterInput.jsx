@@ -19,7 +19,7 @@ export default function ParameterInput({ parameters, values, onChange }) {
             <select
               value={values[param.name] ?? param.default ?? ""}
               onChange={(e) => onChange(param.name, e.target.value)}
-              className="rounded-lg border border-[var(--color-app-border-light)] bg-[var(--color-app-base)] px-3 py-2 text-xs text-[var(--color-app-text-main)] outline-none focus:border-[var(--color-app-primary)] focus:shadow-[0_0_0_2px_rgba(0,212,255,0.1)] transition-all"
+              className="rounded-lg border border-[var(--color-app-input-border)] bg-[var(--color-app-input-bg)] px-3 py-2 text-xs text-[var(--color-app-text-main)] outline-none focus:border-[var(--color-app-primary)] transition-colors"
             >
               {param.options?.map((opt) => (
                 <option key={opt} value={opt}>
@@ -43,7 +43,7 @@ export default function ParameterInput({ parameters, values, onChange }) {
               min={param.min}
               max={param.max}
               step={param.step}
-              className="rounded-lg border border-[var(--color-app-border-light)] bg-[var(--color-app-base)] px-3 py-2 text-xs text-[var(--color-app-text-main)] placeholder-[var(--color-app-text-muted)] outline-none focus:border-[var(--color-app-primary)] focus:shadow-[0_0_0_2px_rgba(0,212,255,0.1)] transition-all"
+              className="rounded-lg border border-[var(--color-app-input-border)] bg-[var(--color-app-input-bg)] px-3 py-2 text-xs text-[var(--color-app-text-main)] placeholder-[var(--color-app-input-placeholder)] outline-none focus:border-[var(--color-app-primary)] transition-colors"
             />
           )}
         </div>

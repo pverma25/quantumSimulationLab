@@ -11,21 +11,23 @@ import Button from "../../components/Button/Button";
 import { useAITutor } from "../../context/AITutorContext";
 import { exportCircuitToQasm, importCircuitFromQasm } from "../../services/api";
 import StateProbabilityHeatmap from "../../components/StateProbabilityHeatmap/StateProbabilityHeatmap";
+import NoiseComparisonPanel from "../../components/NoiseComparisonPanel/NoiseComparisonPanel";
+import { NOISE_PRESETS, simulateCircuitComparison } from "../../utils/quantumNoiseEngine";
 
 const GATES = [
-  { type: "I", label: "I (Spacer)", short: "I", color: "bg-gray-500/20 text-gray-400 border-gray-500 border-dashed" },
-  { type: "H", label: "H", short: "H", color: "bg-blue-500/20 text-blue-400 border-blue-500" },
-  { type: "X", label: "X", short: "X", color: "bg-red-500/20 text-red-400 border-red-500" },
-  { type: "Y", label: "Y", short: "Y", color: "bg-green-500/20 text-green-400 border-green-500" },
-  { type: "Z", label: "Z", short: "Z", color: "bg-purple-500/20 text-purple-400 border-purple-500" },
-  { type: "S", label: "S", short: "S", color: "bg-yellow-500/20 text-yellow-400 border-yellow-500" },
-  { type: "T", label: "T", short: "T", color: "bg-orange-500/20 text-orange-400 border-orange-500" },
-  { type: "SX", label: "√X", short: "√X", color: "bg-red-400/20 text-red-300 border-red-400" },
-  { type: "SDG", label: "S†", short: "S†", color: "bg-yellow-400/20 text-yellow-300 border-yellow-400" },
-  { type: "TDG", label: "T†", short: "T†", color: "bg-orange-400/20 text-orange-300 border-orange-400" },
-  { type: "CX", label: "CX", short: "CX", color: "bg-pink-500/20 text-pink-400 border-pink-500" },
-  { type: "SWAP", label: "SWAP", short: "SWAP", color: "bg-cyan-500/20 text-cyan-400 border-cyan-500" },
-  { type: "M", label: "Measure", short: "M", color: "bg-zinc-700/50 text-white border-zinc-500" },
+  { type: "I", label: "I (Spacer)", short: "I", color: "bg-[var(--color-app-surface-hover)] text-[var(--color-app-text-muted)] border-[var(--color-app-border)] border-dashed" },
+  { type: "H", label: "H", short: "H", color: "bg-[var(--color-app-primary)]/12 text-[var(--color-app-primary)] border-[var(--color-app-primary)]/50" },
+  { type: "X", label: "X", short: "X", color: "bg-[var(--color-app-error)]/12 text-[var(--color-app-error)] border-[var(--color-app-error)]/50" },
+  { type: "Y", label: "Y", short: "Y", color: "bg-[var(--color-app-success)]/12 text-[var(--color-app-success)] border-[var(--color-app-success)]/50" },
+  { type: "Z", label: "Z", short: "Z", color: "bg-[var(--color-app-accent)]/12 text-[var(--color-app-accent)] border-[var(--color-app-accent)]/50" },
+  { type: "S", label: "S", short: "S", color: "bg-[var(--color-app-warning)]/12 text-[var(--color-app-warning)] border-[var(--color-app-warning)]/50" },
+  { type: "T", label: "T", short: "T", color: "bg-[var(--color-app-primary)]/18 text-[var(--color-app-primary)] border-[var(--color-app-primary)]/60" },
+  { type: "SX", label: "√X", short: "√X", color: "bg-[var(--color-app-error)]/10 text-[var(--color-app-error)] border-[var(--color-app-error)]/40" },
+  { type: "SDG", label: "S†", short: "S†", color: "bg-[var(--color-app-warning)]/10 text-[var(--color-app-warning)] border-[var(--color-app-warning)]/40" },
+  { type: "TDG", label: "T†", short: "T†", color: "bg-[var(--color-app-accent)]/10 text-[var(--color-app-accent)] border-[var(--color-app-accent)]/40" },
+  { type: "CX", label: "CX", short: "CX", color: "bg-[var(--color-app-primary)]/15 text-[var(--color-app-primary)] border-[var(--color-app-primary)]/60" },
+  { type: "SWAP", label: "SWAP", short: "SWAP", color: "bg-[var(--color-app-accent)]/15 text-[var(--color-app-accent)] border-[var(--color-app-accent)]/60" },
+  { type: "M", label: "Measure", short: "M", color: "bg-[var(--color-app-surface-alt)] text-[var(--color-app-text-main)] border-[var(--color-app-card-hover-border)]" },
 ];
 
 const BACKENDS = [
@@ -35,15 +37,18 @@ const BACKENDS = [
 ];
 
 /** Builds executable Python for the chosen backend from the shared gate-wire model. */
-function generateCode(backend, numQubits, circuit, hasMeasureGate) {
-  if (backend === "pennylane") return generatePennyLaneCode(numQubits, circuit);
-  if (backend === "cirq") return generateCirqCode(numQubits, circuit);
-  return generateQiskitCode(numQubits, circuit, hasMeasureGate);
+function generateCode(backend, numQubits, circuit, hasMeasureGate, noiseConfig = null) {
+  if (backend === "pennylane") return generatePennyLaneCode(numQubits, circuit, noiseConfig);
+  if (backend === "cirq") return generateCirqCode(numQubits, circuit, noiseConfig);
+  return generateQiskitCode(numQubits, circuit, hasMeasureGate, noiseConfig);
 }
 
-function generateQiskitCode(numQubits, circuit, hasMeasureGate) {
+function generateQiskitCode(numQubits, circuit, hasMeasureGate, noiseConfig = null) {
   let pyCode = `from qiskit import QuantumCircuit, transpile\n`;
-  pyCode += `from qiskit_aer import Aer\n`;
+  pyCode += `from qiskit_aer import AerSimulator\n`;
+  if (noiseConfig) {
+    pyCode += `from qiskit_aer.noise import NoiseModel, depolarizing_error, thermal_relaxation_error, ReadoutError\n`;
+  }
   pyCode += `from qiskit.quantum_info import Statevector\n`;
   pyCode += `import json, numpy as np\n\n`;
 
@@ -80,7 +85,18 @@ fig = circuit_drawer(qc, output='mpl')
 display(fig)
 plt.close(fig)
 
-simulator = Aer.get_backend('aer_simulator')
+${noiseConfig ? `# ─── Realistic Hardware Noise Model (${noiseConfig.label || "Custom"}) ───
+noise_model = NoiseModel()
+err_1q = depolarizing_error(${noiseConfig.p1}, 1)
+err_2q = depolarizing_error(${noiseConfig.p2}, 2)
+noise_model.add_all_qubit_quantum_error(err_1q, ['h', 'x', 'y', 'z', 's', 't', 'sx', 'sdg', 'tdg', 'id'])
+noise_model.add_all_qubit_quantum_error(err_2q, ['cx', 'swap'])
+${noiseConfig.t1Us && noiseConfig.t2Us ? `t1_ns, t2_ns = ${noiseConfig.t1Us}e3, min(${noiseConfig.t2Us}e3, 2 * ${noiseConfig.t1Us}e3)
+noise_model.add_all_qubit_quantum_error(thermal_relaxation_error(t1_ns, t2_ns, ${noiseConfig.gateTime1qNs || 35}), ['h', 'x', 'y', 'z', 's', 't', 'sx', 'sdg', 'tdg'])` : ""}
+${noiseConfig.readoutError > 0 ? `p_ro = ${noiseConfig.readoutError}
+noise_model.add_all_qubit_readout_error(ReadoutError([[1 - p_ro, p_ro], [p_ro, 1 - p_ro]]))` : ""}
+simulator = AerSimulator(noise_model=noise_model)
+` : `simulator = AerSimulator()`}
 compiled = transpile(qc, simulator)
 job = simulator.run(compiled, shots=1000)
 counts = job.result().get_counts()
@@ -102,9 +118,10 @@ const PENNYLANE_GATE_MAP = {
   H: "Hadamard", X: "PauliX", Y: "PauliY", Z: "PauliZ", S: "S", T: "T", SX: "SX", I: "Identity",
 };
 
-function generatePennyLaneCode(numQubits, circuit) {
+function generatePennyLaneCode(numQubits, circuit, noiseConfig = null) {
   let py = `import pennylane as qml\nimport matplotlib.pyplot as plt\n\n`;
-  py += `dev = qml.device("default.qubit", wires=${numQubits}, shots=1000)\n\n`;
+  const devName = noiseConfig ? "default.mixed" : "default.qubit";
+  py += `dev = qml.device("${devName}", wires=${numQubits}, shots=1000)\n\n`;
   py += `@qml.qnode(dev)\ndef circuit():\n`;
 
   let bodyLines = [];
@@ -113,18 +130,38 @@ function generatePennyLaneCode(numQubits, circuit) {
       if (gate.type === "M" || gate.type === "I") return; // measurement is implicit; identity is a no-op for state
       if (gate.type === "CX") {
         const target = gate.target !== undefined ? gate.target : (q + 1) % numQubits;
-        if (numQubits > 1 && target !== q) bodyLines.push(`    qml.CNOT(wires=[${q}, ${target}])`);
+        if (numQubits > 1 && target !== q) {
+          bodyLines.push(`    qml.CNOT(wires=[${q}, ${target}])`);
+          if (noiseConfig && noiseConfig.p2 > 0) {
+            bodyLines.push(`    qml.DepolarizingChannel(${noiseConfig.p2}, wires=${q})`);
+            bodyLines.push(`    qml.DepolarizingChannel(${noiseConfig.p2}, wires=${target})`);
+          }
+        }
       } else if (gate.type === "SWAP") {
         const target = gate.target !== undefined ? gate.target : (q + 1) % numQubits;
-        if (numQubits > 1 && target !== q) bodyLines.push(`    qml.SWAP(wires=[${q}, ${target}])`);
+        if (numQubits > 1 && target !== q) {
+          bodyLines.push(`    qml.SWAP(wires=[${q}, ${target}])`);
+          if (noiseConfig && noiseConfig.p2 > 0) {
+            bodyLines.push(`    qml.DepolarizingChannel(${noiseConfig.p2}, wires=${q})`);
+            bodyLines.push(`    qml.DepolarizingChannel(${noiseConfig.p2}, wires=${target})`);
+          }
+        }
       } else if (gate.type === "SDG") {
         bodyLines.push(`    qml.adjoint(qml.S)(wires=${q})`);
+        if (noiseConfig && noiseConfig.p1 > 0) bodyLines.push(`    qml.DepolarizingChannel(${noiseConfig.p1}, wires=${q})`);
       } else if (gate.type === "TDG") {
         bodyLines.push(`    qml.adjoint(qml.T)(wires=${q})`);
+        if (noiseConfig && noiseConfig.p1 > 0) bodyLines.push(`    qml.DepolarizingChannel(${noiseConfig.p1}, wires=${q})`);
       } else if (PENNYLANE_GATE_MAP[gate.type]) {
         bodyLines.push(`    qml.${PENNYLANE_GATE_MAP[gate.type]}(wires=${q})`);
+        if (noiseConfig && noiseConfig.p1 > 0) bodyLines.push(`    qml.DepolarizingChannel(${noiseConfig.p1}, wires=${q})`);
       }
     });
+  }
+  if (noiseConfig && noiseConfig.readoutError > 0) {
+    for (let q = 0; q < numQubits; q++) {
+      bodyLines.push(`    qml.BitFlip(${noiseConfig.readoutError}, wires=${q})`);
+    }
   }
   if (bodyLines.length === 0) bodyLines.push(`    qml.Identity(wires=0)`);
   py += bodyLines.join("\n") + "\n";
@@ -142,7 +179,7 @@ const CIRQ_GATE_MAP = {
   H: "H", X: "X", Y: "Y", Z: "Z", S: "S", T: "T",
 };
 
-function generateCirqCode(numQubits, circuit) {
+function generateCirqCode(numQubits, circuit, noiseConfig = null) {
   let py = `import cirq\nimport matplotlib.pyplot as plt\n\n`;
   py += `qubits = cirq.LineQubit.range(${numQubits})\ncircuit = cirq.Circuit()\n`;
 
@@ -151,27 +188,40 @@ function generateCirqCode(numQubits, circuit) {
       if (gate.type === "M" || gate.type === "I") return;
       if (gate.type === "CX") {
         const target = gate.target !== undefined ? gate.target : (q + 1) % numQubits;
-        if (numQubits > 1 && target !== q) py += `circuit.append(cirq.CNOT(qubits[${q}], qubits[${target}]))\n`;
+        if (numQubits > 1 && target !== q) {
+          py += `circuit.append(cirq.CNOT(qubits[${q}], qubits[${target}]))\n`;
+          if (noiseConfig && noiseConfig.p2 > 0) py += `circuit.append(cirq.depolarize(${noiseConfig.p2}).on_each(qubits[${q}], qubits[${target}]))\n`;
+        }
       } else if (gate.type === "SWAP") {
         const target = gate.target !== undefined ? gate.target : (q + 1) % numQubits;
-        if (numQubits > 1 && target !== q) py += `circuit.append(cirq.SWAP(qubits[${q}], qubits[${target}]))\n`;
+        if (numQubits > 1 && target !== q) {
+          py += `circuit.append(cirq.SWAP(qubits[${q}], qubits[${target}]))\n`;
+          if (noiseConfig && noiseConfig.p2 > 0) py += `circuit.append(cirq.depolarize(${noiseConfig.p2}).on_each(qubits[${q}], qubits[${target}]))\n`;
+        }
       } else if (gate.type === "SX") {
         py += `circuit.append((cirq.X**0.5)(qubits[${q}]))\n`;
+        if (noiseConfig && noiseConfig.p1 > 0) py += `circuit.append(cirq.depolarize(${noiseConfig.p1}).on(qubits[${q}]))\n`;
       } else if (gate.type === "SDG") {
         py += `circuit.append((cirq.S**-1)(qubits[${q}]))\n`;
+        if (noiseConfig && noiseConfig.p1 > 0) py += `circuit.append(cirq.depolarize(${noiseConfig.p1}).on(qubits[${q}]))\n`;
       } else if (gate.type === "TDG") {
         py += `circuit.append((cirq.T**-1)(qubits[${q}]))\n`;
+        if (noiseConfig && noiseConfig.p1 > 0) py += `circuit.append(cirq.depolarize(${noiseConfig.p1}).on(qubits[${q}]))\n`;
       } else if (CIRQ_GATE_MAP[gate.type]) {
         py += `circuit.append(cirq.${CIRQ_GATE_MAP[gate.type]}(qubits[${q}]))\n`;
+        if (noiseConfig && noiseConfig.p1 > 0) py += `circuit.append(cirq.depolarize(${noiseConfig.p1}).on(qubits[${q}]))\n`;
       }
     });
+  }
+  if (noiseConfig && noiseConfig.readoutError > 0) {
+    py += `circuit.append(cirq.bit_flip(${noiseConfig.readoutError}).on_each(*qubits))\n`;
   }
 
   py += `circuit.append(cirq.measure(*qubits, key="result"))\n\n`;
   py += `fig, ax = plt.subplots(figsize=(max(6, ${numQubits}), 2))\n`;
   py += `ax.text(0.01, 0.5, str(circuit), fontfamily="monospace", fontsize=10, va="center")\n`;
   py += `ax.axis("off")\ndisplay(fig)\nplt.close(fig)\n\n`;
-  py += `simulator = cirq.Simulator()\nresult = simulator.run(circuit, repetitions=1000)\n`;
+  py += `simulator = ${noiseConfig ? "cirq.DensityMatrixSimulator()" : "cirq.Simulator()"}\nresult = simulator.run(circuit, repetitions=1000)\n`;
   py += `hist = result.histogram(key="result")\n`;
   py += `labels = [f"|{format(k, '0${numQubits}b')}⟩" for k in hist.keys()]\n`;
   py += `fig2, ax2 = plt.subplots()\nax2.bar(labels, hist.values(), color="#f28c28")\n`;
@@ -197,7 +247,7 @@ function DraggableGate({ gate }) {
       style={style}
       {...listeners}
       {...attributes}
-      className={`h-12 w-12 flex items-center justify-center rounded-lg border-2 font-bold cursor-grab active:cursor-grabbing shadow-lg ${gate.color}`}
+      className={`h-12 w-12 flex items-center justify-center rounded-lg border font-mono font-bold cursor-grab active:cursor-grabbing ${gate.color}`}
     >
       {gate.label}
     </div>
@@ -211,7 +261,7 @@ function WireDroppable({ wireIndex, gates, onRemove, onUpdate, numQubits }) {
 
   return (
     <div className="flex items-center gap-4 w-full h-16 group relative">
-      <div className="font-mono text-xs font-bold text-[var(--color-app-text-muted)] w-12">
+      <div className="font-mono tabular-nums text-xs font-bold text-[var(--color-app-text-muted)] w-12">
         q[{wireIndex}]
       </div>
       
@@ -230,16 +280,16 @@ function WireDroppable({ wireIndex, gates, onRemove, onUpdate, numQubits }) {
           {gates.map((g, i) => (
             <div
               key={i}
-              className={`h-12 w-16 shrink-0 flex flex-col items-center justify-center rounded-lg border-2 hover:scale-105 transition-transform relative group/gate ${g.color}`}
+              className={`h-12 w-16 shrink-0 flex flex-col items-center justify-center rounded-lg border hover:scale-105 transition-transform relative group/gate ${g.color}`}
             >
               <div 
-                className="absolute top-0 right-0 -mt-2 -mr-2 bg-red-500 text-white rounded-full w-4 h-4 flex items-center justify-center text-[10px] opacity-0 group-hover/gate:opacity-100 cursor-pointer z-20"
+                className="absolute top-0 right-0 -mt-2 -mr-2 bg-[var(--color-app-error)] text-white rounded-full w-4 h-4 flex items-center justify-center text-[10px] opacity-0 group-hover/gate:opacity-100 cursor-pointer z-20"
                 onClick={(e) => { e.stopPropagation(); onRemove(wireIndex, i); }}
               >✕</div>
-              <span className="font-bold text-sm">{g.short || g.label}</span>
+              <span className="font-mono font-bold text-sm">{g.short || g.label}</span>
               {(g.type === "CX" || g.type === "SWAP") && (
                 <select 
-                  className="text-[10px] bg-black/40 mt-0.5 border border-pink-500/50 rounded px-1 outline-none text-pink-400 font-mono cursor-pointer"
+                  className="text-[10px] bg-[var(--color-app-surface)] mt-0.5 border border-[var(--color-app-border)] rounded px-1 outline-none text-[var(--color-app-primary)] font-mono tabular-nums cursor-pointer"
                   value={g.target !== undefined ? g.target : ((wireIndex + 1) % numQubits)}
                   onChange={(e) => onUpdate(wireIndex, i, { ...g, target: parseInt(e.target.value) })}
                 >
@@ -280,6 +330,28 @@ export default function CircuitSimulatorPage() {
   const [qasmModal, setQasmModal] = useState(null); // { mode: "export"|"import", text }
   const [qasmError, setQasmError] = useState(null);
   const [stateProbs, setStateProbs] = useState(null);
+
+  // Separate Ideal vs. Noisy (Hardware Test) Simulation Modes
+  const [simMode, setSimMode] = useState("ideal"); // "ideal" | "noisy" | "compare"
+  const [noisePresetId, setNoisePresetId] = useState("ibm_eagle");
+  const [noiseParams, setNoiseParams] = useState(() => ({ ...NOISE_PRESETS[0] }));
+  const [noiseComparison, setNoiseComparison] = useState(null);
+
+  const handleNoisePresetChange = (presetId) => {
+    setNoisePresetId(presetId);
+    const found = NOISE_PRESETS.find((p) => p.id === presetId);
+    if (found) setNoiseParams({ ...found });
+  };
+
+  const updateNoiseParam = (key, value) => {
+    setNoisePresetId("custom");
+    setNoiseParams((prev) => ({
+      ...prev,
+      id: "custom",
+      label: "Custom Noise Profile",
+      [key]: value,
+    }));
+  };
 
   const handleDragStart = (event) => {
     setActiveDragItem(event.active.data.current);
@@ -343,6 +415,8 @@ export default function CircuitSimulatorPage() {
     setSimResult(null);
     setOutputPython("");
     setCompareResults(null);
+    setStateProbs(null);
+    setNoiseComparison(null);
   };
 
   const hasMeasureGate = () => {
@@ -357,8 +431,26 @@ export default function CircuitSimulatorPage() {
     setSimResult(null);
     setCompareResults(null);
     setStateProbs(null);
+    setNoiseComparison(null);
 
-    const pyCode = generateCode(backend, numQubits, circuit, hasMeasureGate());
+    const activeNoise = simMode === "ideal" ? null : noiseParams;
+    const pyCode = generateCode(backend, numQubits, circuit, hasMeasureGate(), activeNoise);
+
+    let localComp = null;
+    if (numQubits <= 6) {
+      try {
+        localComp = simulateCircuitComparison(
+          numQubits,
+          circuit,
+          activeNoise || { p1: 0, p2: 0, t1Us: 0, t2Us: 0, readoutError: 0, shots: 1000 }
+        );
+        if (simMode !== "ideal") {
+          setNoiseComparison(localComp);
+        }
+      } catch (localErr) {
+        console.warn("Local density-matrix preview skipped:", localErr.message);
+      }
+    }
 
     try {
       const { runSandboxCode } = await import("../../services/api");
@@ -375,7 +467,15 @@ export default function CircuitSimulatorPage() {
       setSimResult(data);
     } catch (err) {
       console.error(err);
-      setSimResult({ errorText: "Failed to connect to simulation backend." });
+      if (localComp) {
+        setStateProbs(simMode === "noisy" ? localComp.noisyProbs : localComp.idealProbs);
+        setSimResult({
+          images: [],
+          console: `Backend offline — executed via local Density-Matrix Engine (${simMode.toUpperCase()} mode).`,
+        });
+      } else {
+        setSimResult({ errorText: "Failed to connect to simulation backend." });
+      }
     }
 
     setOutputPython(pyCode);
@@ -428,7 +528,7 @@ export default function CircuitSimulatorPage() {
       const fresh = {};
       for (let i = 0; i < n; i++) fresh[i] = [];
       gates.forEach((g) => {
-        const gateDef = GATES.find((gd) => gd.type === g.type) || { type: g.type, label: g.type, short: g.type, color: "bg-gray-500/20 text-gray-400 border-gray-500" };
+        const gateDef = GATES.find((gd) => gd.type === g.type) || { type: g.type, label: g.type, short: g.type, color: "bg-[var(--color-app-surface-hover)] text-[var(--color-app-text-muted)] border-[var(--color-app-border)]" };
         fresh[g.qubit].push({ ...gateDef, target: g.target });
       });
       setNumQubits(n);
@@ -445,8 +545,8 @@ export default function CircuitSimulatorPage() {
       {/* Header */}
       <div className="flex items-center justify-between bg-[var(--color-app-surface)] px-8 py-4 border-b border-[var(--color-app-border)]">
         <div>
-          <h1 className="text-sm font-bold flex items-center gap-3 text-[var(--color-app-text-main)]">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-[var(--color-app-accent)] to-[var(--color-app-accent-hover)]">
+          <h1 className="font-editorial text-lg font-bold flex items-center gap-3 text-[var(--color-app-text-main)]">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--color-app-primary)]">
               <svg className="h-4 w-4 text-[var(--color-app-base)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
               </svg>
@@ -503,21 +603,151 @@ export default function CircuitSimulatorPage() {
           {/* Main Area: Circuit Wire Grid */}
           <div className="flex-1 p-8 overflow-y-auto bg-[var(--color-app-base)] flex flex-col" data-lenis-prevent="true">
             
-            {/* Qubit Controls */}
-            <div className="flex justify-end gap-2 mb-6 items-center">
-              <label className="text-xs font-bold text-[var(--color-app-text-muted)] uppercase tracking-wider">Number of Qubits:</label>
-              <input
-                type="number"
-                min="1"
-                max="10"
-                value={numQubits}
-                onChange={handleQubitChange}
-                className="w-16 px-2 py-1 text-xs rounded-lg border border-[var(--color-app-border)] bg-[var(--color-app-surface)] text-center outline-none focus:border-[var(--color-app-primary)]"
-              />
+            {/* Qubit & Simulation Mode Controls (Ideal vs. Noisy Testing) */}
+            <div className="flex flex-wrap justify-between gap-4 mb-5 items-center">
+              <div className="flex items-center gap-2 rounded-xl border border-[var(--color-app-border)] bg-[var(--color-app-surface)] p-1">
+                {[
+                  { id: "ideal", label: "Ideal (Noiseless)" },
+                  { id: "noisy", label: "Noisy (Hardware Test)" },
+                  { id: "compare", label: "Ideal vs. Noisy" },
+                ].map((m) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => setSimMode(m.id)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                      simMode === m.id
+                        ? "bg-[var(--color-app-cta-bg)] text-[var(--color-app-cta-text)]"
+                        : "text-[var(--color-app-text-muted)] hover:text-[var(--color-app-text-main)]"
+                    }`}
+                  >
+                    {m.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex items-center gap-2">
+                <label className="text-xs font-bold text-[var(--color-app-text-muted)] uppercase tracking-wider">Number of Qubits:</label>
+                <input
+                  type="number"
+                  min="1"
+                  max="10"
+                  value={numQubits}
+                  onChange={handleQubitChange}
+                  className="w-16 px-2 py-1 text-xs font-mono tabular-nums rounded-lg border border-[var(--color-app-border)] bg-[var(--color-app-surface)] text-center outline-none focus:border-[var(--color-app-primary)]"
+                />
+              </div>
             </div>
 
+            {/* Dedicated Noise Model Configurator (shown in Noisy / Compare modes) */}
+            {simMode !== "ideal" && (
+              <div className="mb-6 rounded-2xl border border-[var(--color-app-border)] bg-[var(--color-app-surface)] p-5 animate-fade-in">
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+                  <div>
+                    <div className="text-xs font-mono font-bold uppercase tracking-wider text-[var(--color-app-primary)]">
+                      Hardware Noise Model
+                    </div>
+                    <p className="text-xs text-[var(--color-app-text-muted)] mt-0.5">
+                      {noiseParams.description || "Configure depolarizing, thermal relaxation (T1/T2), and readout error channels."}
+                    </p>
+                  </div>
+                  <select
+                    value={noisePresetId}
+                    onChange={(e) => handleNoisePresetChange(e.target.value)}
+                    className="px-3 py-1.5 text-xs font-semibold rounded-lg border border-[var(--color-app-border)] bg-[var(--color-app-input-bg)] text-[var(--color-app-text-main)] outline-none focus:border-[var(--color-app-primary)] cursor-pointer"
+                  >
+                    {NOISE_PRESETS.map((p) => (
+                      <option key={p.id} value={p.id}>{p.label}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                  <div>
+                    <div className="flex justify-between text-[11px] font-mono mb-1">
+                      <span className="text-[var(--color-app-text-muted)]">1Q Gate Error (p1)</span>
+                      <span className="tabular-nums font-semibold">{(noiseParams.p1 * 100).toFixed(2)}%</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="0"
+                      max="0.05"
+                      step="0.0005"
+                      value={noiseParams.p1}
+                      onChange={(e) => updateNoiseParam("p1", parseFloat(e.target.value))}
+                      className="bloch-slider w-full"
+                    />
+                  </div>
+
+                  <div>
+                    <div className="flex justify-between text-[11px] font-mono mb-1">
+                      <span className="text-[var(--color-app-text-muted)]">2Q Gate Error (p2)</span>
+                      <span className="tabular-nums font-semibold">{(noiseParams.p2 * 100).toFixed(2)}%</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="0"
+                      max="0.1"
+                      step="0.001"
+                      value={noiseParams.p2}
+                      onChange={(e) => updateNoiseParam("p2", parseFloat(e.target.value))}
+                      className="bloch-slider w-full"
+                    />
+                  </div>
+
+                  <div>
+                    <div className="flex justify-between text-[11px] font-mono mb-1">
+                      <span className="text-[var(--color-app-text-muted)]">Readout Error</span>
+                      <span className="tabular-nums font-semibold">{(noiseParams.readoutError * 100).toFixed(2)}%</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="0"
+                      max="0.1"
+                      step="0.002"
+                      value={noiseParams.readoutError}
+                      onChange={(e) => updateNoiseParam("readoutError", parseFloat(e.target.value))}
+                      className="bloch-slider w-full"
+                    />
+                  </div>
+
+                  <div>
+                    <div className="flex justify-between text-[11px] font-mono mb-1">
+                      <span className="text-[var(--color-app-text-muted)]">T1 Relaxation</span>
+                      <span className="tabular-nums font-semibold">{noiseParams.t1Us} µs</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="10"
+                      max="500"
+                      step="10"
+                      value={Math.min(500, noiseParams.t1Us || 100)}
+                      onChange={(e) => updateNoiseParam("t1Us", parseInt(e.target.value, 10))}
+                      className="bloch-slider w-full"
+                    />
+                  </div>
+
+                  <div>
+                    <div className="flex justify-between text-[11px] font-mono mb-1">
+                      <span className="text-[var(--color-app-text-muted)]">T2 Dephasing</span>
+                      <span className="tabular-nums font-semibold">{noiseParams.t2Us} µs</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="10"
+                      max="500"
+                      step="10"
+                      value={Math.min(500, noiseParams.t2Us || 80)}
+                      onChange={(e) => updateNoiseParam("t2Us", parseInt(e.target.value, 10))}
+                      className="bloch-slider w-full"
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
+
             {/* Wires */}
-            <div className="app-glass p-6 rounded-2xl flex flex-col gap-4 border border-[var(--color-app-border)] shadow-xl shadow-[var(--color-app-primary-glow)]/5">
+            <div className="bg-[var(--color-app-card-bg)] p-6 rounded-2xl flex flex-col gap-4 border border-[var(--color-app-border)]">
               {Array.from({ length: numQubits }).map((_, i) => (
                 <WireDroppable key={i} wireIndex={i} gates={circuit[i] || []} onRemove={removeGate} onUpdate={updateGate} numQubits={numQubits} />
               ))}
@@ -533,10 +763,10 @@ export default function CircuitSimulatorPage() {
                   {BACKENDS.map((b) => {
                     const r = compareResults[b.id];
                     return (
-                      <div key={b.id} className="app-glass rounded-xl p-4 border border-[var(--color-app-border)]">
+                      <div key={b.id} className="bg-[var(--color-app-card-bg)] rounded-xl p-4 border border-[var(--color-app-border)]">
                         <div className={`text-xs font-bold uppercase tracking-wider mb-3 ${b.color}`}>{b.label}</div>
                         {r?.errorText ? (
-                          <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 font-mono text-[10px] whitespace-pre-wrap max-h-40 overflow-y-auto">
+                          <div className="p-3 rounded-lg bg-[var(--color-app-error)]/10 border border-[var(--color-app-error)]/30 text-[var(--color-app-error)] font-mono text-[10px] whitespace-pre-wrap max-h-40 overflow-y-auto">
                             {r.errorText}
                           </div>
                         ) : r?.images && r.images.length > 1 ? (
@@ -553,6 +783,15 @@ export default function CircuitSimulatorPage() {
                   })}
                 </div>
               </div>
+            )}
+
+            {/* Ideal vs. Noisy Comparison Results */}
+            {noiseComparison && (
+              <NoiseComparisonPanel
+                comparison={noiseComparison}
+                simMode={simMode}
+                noisePresetLabel={noiseParams.label}
+              />
             )}
 
             {/* Simulation Results */}
@@ -573,18 +812,18 @@ export default function CircuitSimulatorPage() {
                 </h3>
                 
                 {simResult.errorText ? (
-                  <div className="p-4 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 font-mono text-xs whitespace-pre-wrap">
+                  <div className="p-4 rounded-lg bg-[var(--color-app-error)]/10 border border-[var(--color-app-error)]/30 text-[var(--color-app-error)] font-mono text-xs whitespace-pre-wrap">
                     {simResult.errorText}
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                     {simResult.images && simResult.images.length > 0 && (
-                      <div className="app-glass rounded-xl p-4 flex justify-center">
+                      <div className="bg-[var(--color-app-card-bg)] border border-[var(--color-app-border)] rounded-xl p-4 flex justify-center">
                         <img src={`data:image/png;base64,${simResult.images[0]}`} className="max-h-64 object-contain invert brightness-90 hue-rotate-180" alt="Circuit" />
                       </div>
                     )}
                     {simResult.images && simResult.images.length > 1 && (
-                      <div className="app-glass rounded-xl p-4 flex justify-center">
+                      <div className="bg-[var(--color-app-card-bg)] border border-[var(--color-app-border)] rounded-xl p-4 flex justify-center">
                         <img src={`data:image/png;base64,${simResult.images[1]}`} className="max-h-64 object-contain invert brightness-90 hue-rotate-180" alt="Histogram" />
                       </div>
                     )}
@@ -595,7 +834,7 @@ export default function CircuitSimulatorPage() {
                 {/* Code Output */}
                 {!simResult.errorText && outputPython && (
                   <div className="mt-8">
-                    <div className="rounded-none overflow-hidden bg-[#161616] border border-[#333333] shadow-inner relative mt-6 mb-6">
+                    <div className="app-console overflow-hidden relative mt-6 mb-6">
                       <button 
                         onClick={(e) => {
                           navigator.clipboard.writeText(outputPython);
@@ -624,7 +863,7 @@ export default function CircuitSimulatorPage() {
 
           <DragOverlay>
             {activeDragItem ? (
-              <div className={`h-12 w-12 flex items-center justify-center rounded-lg border-2 font-bold shadow-2xl scale-110 ${activeDragItem.color}`}>
+              <div className={`h-12 w-12 flex items-center justify-center rounded-lg border font-mono font-bold scale-105 bg-[var(--color-app-surface)] ${activeDragItem.color}`}>
                 {activeDragItem.label}
               </div>
             ) : null}
@@ -636,7 +875,7 @@ export default function CircuitSimulatorPage() {
       {qasmModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={() => setQasmModal(null)}>
           <div
-            className="w-full max-w-xl rounded-2xl p-6 app-glass border border-[var(--color-app-border)] shadow-2xl"
+            className="w-full max-w-xl rounded-2xl p-6 bg-[var(--color-app-card-bg)] border border-[var(--color-app-border)]"
             onClick={(e) => e.stopPropagation()}
           >
             <h3 className="text-sm font-bold uppercase tracking-wider mb-1" style={{ color: "var(--color-app-text-main)" }}>
@@ -652,11 +891,10 @@ export default function CircuitSimulatorPage() {
               onChange={(e) => setQasmModal({ ...qasmModal, text: e.target.value })}
               readOnly={qasmModal.mode === "export"}
               rows={10}
-              className="w-full rounded-lg p-3 font-mono text-xs outline-none resize-none"
-              style={{ background: "#161616", color: "#f4f4f4", border: "1px solid var(--color-app-border)" }}
+              className="w-full app-console p-3 font-mono tabular-nums text-xs outline-none resize-none"
               placeholder={`OPENQASM 2.0;\ninclude "qelib1.inc";\nqreg q[2];\ncreg c[2];\nh q[0];\ncx q[0],q[1];`}
             />
-            {qasmError && <p className="text-xs text-red-400 mt-2">{qasmError}</p>}
+            {qasmError && <p className="text-xs text-[var(--color-app-error)] mt-2">{qasmError}</p>}
             <div className="flex justify-end gap-2 mt-4">
               <Button variant="outline" onClick={() => setQasmModal(null)}>Close</Button>
               {qasmModal.mode === "export" ? (

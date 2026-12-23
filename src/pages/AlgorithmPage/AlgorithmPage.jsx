@@ -54,14 +54,14 @@ export default function AlgorithmPage() {
               <div className="mb-2 inline-flex items-center rounded-full border border-[var(--color-app-accent)]/30 bg-[var(--color-app-accent)]/10 px-3 py-0.5 text-xs font-bold uppercase tracking-[0.15em] text-[var(--color-app-accent)]">
                 {selectedAlgorithm.category}
               </div>
-              <h1 className="text-3xl font-extrabold text-[var(--color-app-text-main)]">
+              <h1 className="font-editorial text-3xl font-bold text-[var(--color-app-text-main)]">
                 {selectedAlgorithm.name}
               </h1>
             </div>
             {isAdmin && (
               <button
                 onClick={() => navigate(`/admin/edit-algorithm/${selectedAlgorithm.id}`)}
-                className="rounded-lg bg-blue-500/20 text-blue-400 border border-blue-500/30 px-4 py-2 text-xs font-bold hover:bg-blue-500/30 transition-colors"
+                className="rounded-lg bg-[var(--color-app-primary)]/10 text-[var(--color-app-primary)] border border-[var(--color-app-primary)]/30 px-4 py-2 text-xs font-bold hover:bg-[var(--color-app-primary)]/20 transition-colors"
               >
                 ✏️ Edit Algorithm Data
               </button>
@@ -147,7 +147,7 @@ export default function AlgorithmPage() {
           </Button>
 
           {error && (
-            <p className="mt-3 text-xs text-[var(--color-app-error)] app-glass rounded-lg px-3 py-2 inline-block">
+            <p className="mt-3 text-xs text-[var(--color-app-error)] bg-[var(--color-app-error)]/10 border border-[var(--color-app-error)]/30 rounded-lg px-3 py-2 inline-block">
               {error}
             </p>
           )}

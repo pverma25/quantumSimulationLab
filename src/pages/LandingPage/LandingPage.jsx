@@ -107,12 +107,12 @@ const features = [
 ];
 
 const quantumImages = [
-  { title: "Bloch Sphere Visualization", desc: "3D representation of qubit states on the Bloch sphere", gradient: "from-blue-500/10 to-transparent", icon: "🌐" },
-  { title: "Quantum Circuit Diagram", desc: "Multi-qubit quantum circuit with gates and measurements", gradient: "from-cyan-500/10 to-transparent", icon: "⚡" },
-  { title: "Probability Distribution", desc: "Measurement outcomes showing quantum superposition collapse", gradient: "from-violet-500/10 to-transparent", icon: "📊" },
-  { title: "Entanglement Network", desc: "Visualization of quantum entanglement between qubits", gradient: "from-emerald-500/10 to-transparent", icon: "🔗" },
-  { title: "Quantum Error Correction", desc: "Surface codes and error syndrome detection patterns", gradient: "from-amber-500/10 to-transparent", icon: "🛡️" },
-  { title: "Quantum Phase Space", desc: "Wigner function representation of quantum states", gradient: "from-rose-500/10 to-transparent", icon: "🌀" },
+  { title: "Bloch Sphere Visualization", desc: "3D representation of qubit states on the Bloch sphere", gradient: "from-[#EA580C]/8 to-transparent", icon: "🌐" },
+  { title: "Quantum Circuit Diagram", desc: "Multi-qubit quantum circuit with gates and measurements", gradient: "from-[#D97706]/8 to-transparent", icon: "⚡" },
+  { title: "Probability Distribution", desc: "Measurement outcomes showing quantum superposition collapse", gradient: "from-[#A8A29E]/8 to-transparent", icon: "📊" },
+  { title: "Entanglement Network", desc: "Visualization of quantum entanglement between qubits", gradient: "from-[#EA580C]/8 to-transparent", icon: "🔗" },
+  { title: "Quantum Error Correction", desc: "Surface codes and error syndrome detection patterns", gradient: "from-[#D97706]/8 to-transparent", icon: "🛡️" },
+  { title: "Quantum Phase Space", desc: "Wigner function representation of quantum states", gradient: "from-[#A8A29E]/8 to-transparent", icon: "🌀" },
 ];
 
 // Static data removed, fetching from API now.
@@ -176,16 +176,16 @@ export default function LandingPage() {
 
             <motion.div variants={fadeUp} initial="hidden" animate="visible" custom={3} className="landing-hero-actions">
               <motion.button
-                whileHover={{ scale: 1.05, boxShadow: "0 0 40px rgba(59,130,246,0.3)" }}
-                whileTap={{ scale: 0.95 }}
+                whileHover={{ y: -1 }}
+                whileTap={{ scale: 0.98 }}
                 onClick={handleGetStarted}
                 className="landing-btn-primary"
               >
                 Get Started →
               </motion.button>
               <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
+                whileHover={{ y: -1 }}
+                whileTap={{ scale: 0.98 }}
                 onClick={() => navigate("/docs")}
                 className="landing-btn-secondary"
               >
@@ -229,8 +229,8 @@ export default function LandingPage() {
               <li>🧭 Personalized paths — recommends courses and challenges from your progress</li>
             </ul>
             <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
+              whileHover={{ y: -1 }}
+              whileTap={{ scale: 0.98 }}
               onClick={handleGetStarted}
               className="landing-btn-primary"
             >
@@ -326,7 +326,7 @@ export default function LandingPage() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.08, duration: 0.5 }}
-              whileHover={{ y: -8, scale: 1.02 }}
+              whileHover={{ y: -3 }}
             >
               <div className="landing-gallery-icon">{img.icon}</div>
               <h4 className="landing-gallery-title">{img.title}</h4>
@@ -385,7 +385,7 @@ export default function LandingPage() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.08, duration: 0.5 }}
-              whileHover={{ y: -6, boxShadow: "0 20px 40px rgba(0,0,0,0.2)" }}
+              whileHover={{ y: -3 }}
               onClick={() => navigate(`/blogs/${post._id}`)}
             >
               <div className="landing-blog-category">{post.category}</div>
@@ -416,16 +416,16 @@ export default function LandingPage() {
           </p>
           <div className="landing-cta-actions">
             <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
+              whileHover={{ y: -1 }}
+              whileTap={{ scale: 0.98 }}
               onClick={handleGetStarted}
               className="landing-btn-primary"
             >
               Get Started →
             </motion.button>
             <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
+              whileHover={{ y: -1 }}
+              whileTap={{ scale: 0.98 }}
               onClick={() => navigate("/docs")}
               className="landing-btn-secondary"
             >

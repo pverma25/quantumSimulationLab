@@ -142,7 +142,7 @@ export default function Navbar() {
             {isLoggedIn ? (
               <>
                 <div className="flex flex-col items-start w-full mb-1">
-                  <span className="nav-username text-lg">{user?.username}</span>
+                  <span className="nav-username text-base">{user?.username}</span>
                   <span className={`nav-role ${isAdmin ? "nav-role-admin" : "nav-role-user"}`}>
                     {isAdmin ? "Admin" : "User"}
                   </span>
@@ -186,8 +186,8 @@ export default function Navbar() {
                 </span>
               </div>
               <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
+                whileHover={{ y: -1 }}
+                whileTap={{ scale: 0.98 }}
                 onClick={handleLogout}
                 className="nav-btn-logout hidden md:block"
               >
@@ -197,16 +197,16 @@ export default function Navbar() {
           ) : (
             <>
               <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
+                whileHover={{ y: -1 }}
+                whileTap={{ scale: 0.98 }}
                 onClick={() => navigate("/register")}
                 className="nav-btn-outline hidden md:block"
               >
                 Register
               </motion.button>
               <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
+                whileHover={{ y: -1 }}
+                whileTap={{ scale: 0.98 }}
                 onClick={() => navigate("/login")}
                 className="nav-btn-primary hidden md:block"
               >
@@ -219,6 +219,7 @@ export default function Navbar() {
           <button
             className="nav-mobile-toggle"
             onClick={() => setMobileOpen(!mobileOpen)}
+            aria-label="Toggle navigation menu"
           >
             <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
               {mobileOpen ? (
